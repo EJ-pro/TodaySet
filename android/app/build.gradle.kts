@@ -1,8 +1,19 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Upload key for Play. android/key.properties is git-ignored; see
+// docs/02 Dev/출시 빌드와 서명.md and android/key.properties.example.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) FileInputStream(keystorePropertiesFile).use { load(it) }
+}
+val hasReleaseKey = keystorePropertiesFile.exists()
 
 android {
     namespace = "com.ejpro.todayset"
@@ -15,21 +26,29 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Permanent: the Play listing is tied to this id.
         applicationId = "com.ejpro.todayset"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Never fall back to the debug key: a debug-signed bundle can't go to Play.
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
         }
     }
 }
@@ -42,4 +61,15 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Stop release builds early with instructions instead of producing an unsigned build.
+gradle.taskGraph.whenReady {
+    val releaseTask = allTasks.any { it.project == project && it.name.contains("Release") }
+    if (releaseTask && !hasReleaseKey) {
+        throw GradleException(
+            "android/key.properties is missing, so the release build can't be signed. " +
+                "See docs/02 Dev/출시 빌드와 서명.md (copy android/key.properties.example)."
+        )
+    }
 }
