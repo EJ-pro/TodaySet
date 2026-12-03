@@ -18,13 +18,20 @@ updated: 2026-12-03
 | 연동 | 없음 | 애플 건강·헬스 커넥트, 애플워치 |
 
 ## 화면
-| # | 화면 | 상태 |
+전체 화면 10개 + 공통 시트 3개. 목록·흐름은 [[IA]]가 기준이다.
+
+| ID | 화면 | 코드 상태 (2026-12-03) |
 | --- | --- | --- |
-| 1 | 첫 실행 설정 (장비·레벨·단위) | 미구현 (지금은 홈에 장비·레벨 선택) |
-| 2 | 홈 (뽑기 조건) | ✅ 코드 작성 `features/home` |
-| 3 | 뽑기 결과 (룰렛·고정·다시 돌리기) | ✅ 코드 작성 `features/result` |
-| 4 | 운동 진행 | 미구현 |
-| 5 | 완료 (요약·새 카드·공유) | 미구현 (지금은 Done 버튼만) |
-| 6 | 기록 | 미구현 |
-| 7 | 도감 | 미구현 |
-| 8 | 설정·구독 | 미구현 |
+| S01 | 첫 실행 설정 | ✅ `features/onboarding` |
+| S02 | Spin 홈 | ✅ `features/home` |
+| S03 | 뽑기 결과 | ✅ `features/result` |
+| S04 | 운동 진행 | ✅ `features/workout` (세트 기록, 휴식 타이머, 교체) |
+| S05 | 완료 | ✅ `features/done` (공유는 안내만) |
+| S06 | History | ✅ `features/history` |
+| S07 | 지난 운동 상세 | ✅ `features/history/session_screen.dart` |
+| S08 | Collection | ✅ `features/collection` |
+| S09 | Me · 설정 | ✅ `features/me` (언어·약관은 안내만) |
+| S10 | 플러스 구독 | ✅ 화면만 `features/plus` (결제 미연결) |
+| A·B·C | 운동 상세 · 한도 · 교체 시트 | ✅ `features/sheets` (광고는 자리만) |
+
+> 모든 데이터는 아직 메모리에만 있다. 앱을 끄면 기록이 사라진다.

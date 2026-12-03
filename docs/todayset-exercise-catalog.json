@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "exercises": [
+    {
+      "id": "barbell_bench_press",
+      "names": { "ko": "바벨 벤치 프레스", "en": "Barbell Bench Press" },
+      "aliases": { "ko": ["벤치 프레스"], "en": ["Bench Press"] },
+      "primaryBodyPart": "chest",
+      "secondaryBodyParts": ["triceps", "front_deltoids"],
+      "requiredEquipment": ["barbell", "flat_bench", "rack"],
+      "pattern": "horizontal-press",
+      "minLevel": "intermediate",
+      "compound": true,
+      "heavyLowerBack": false,
+      "tracking": "weight_and_reps",
+      "status": "draft",
+      "media": {
+        "filename": "barbell_bench_press.mp4",
+        "status": "pending_review",
+        "sourceInventoryId": "2001"
+      }
+    },
+    {
+      "id": "dumbbell_bench_press",
+      "names": { "ko": "덤벨 벤치 프레스", "en": "Dumbbell Bench Press" },
+      "aliases": { "ko": [], "en": [] },
+      "primaryBodyPart": "chest",
+      "secondaryBodyParts": ["triceps", "front_deltoids"],
+      "requiredEquipment": ["dumbbells", "flat_bench"],
+      "pattern": "horizontal-press",
+      "minLevel": "beginner",
+      "compound": true,
+      "heavyLowerBack": false,
+      "tracking": "weight_and_reps",
+      "status": "draft",
+      "media": {
+        "filename": "dumbbell_bench_press.mp4",
+        "status": "pending_review",
+        "sourceInventoryId": "2002"
+      }
+    },
+    {
+      "id": "push_up",
+      "names": { "ko": "푸시업", "en": "Push-Up" },
+      "aliases": { "ko": ["푸쉬업"], "en": ["Pushup"] },
+      "primaryBodyPart": "chest",
+      "secondaryBodyParts": ["triceps", "front_deltoids"],
+      "requiredEquipment": [],
+      "pattern": "horizontal-press",
+      "minLevel": "beginner",
+      "compound": true,
+      "heavyLowerBack": false,
+      "tracking": "reps",
+      "status": "draft",
+      "media": {
+        "filename": "push_up.mp4",
+        "status": "pending_review",
+        "sourceInventoryId": "2006"
+      }
+    }
+  ]
+}
