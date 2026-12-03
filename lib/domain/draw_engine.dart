@@ -14,15 +14,29 @@ class DrawEngine {
   static const double freshWeight = 4;
   static const double recoveringWeight = 1;
 
+  Exercise? byId(String id) {
+    for (final e in exercises) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
   /// Exercises the settings allow, before any drawing.
-  List<Exercise> eligible(DrawSettings settings) {
+  List<Exercise> eligible(
+    DrawSettings settings, {
+    Set<String> excluded = const {},
+  }) {
     final parts = settings.allRandom ? BodyPart.values.toSet() : settings.parts;
     final allowed = settings.access.allowed;
     return exercises
-        .where((e) =>
-            parts.contains(e.part) &&
-            allowed.contains(e.equipment) &&
-            e.minLevel.index <= settings.level.index)
+        .where(
+          (e) =>
+              e.drawable &&
+              !excluded.contains(e.id) &&
+              parts.contains(e.part) &&
+              allowed.contains(e.equipment) &&
+              e.minLevel.index <= settings.level.index,
+        )
         .toList();
   }
 
@@ -34,10 +48,11 @@ class DrawEngine {
     required Random random,
     List<Exercise> locked = const [],
     Map<BodyPart, DateTime> lastTrained = const {},
+    Set<String> excluded = const {},
     DateTime? now,
   }) {
     final clock = now ?? DateTime.now();
-    final pool = eligible(settings);
+    final pool = eligible(settings, excluded: excluded);
     final picked = <Exercise>[...locked];
     final usedPatterns = picked.map((e) => e.pattern).toSet();
     var heavyBack = picked.where((e) => e.heavyLowerBack).length;
@@ -84,6 +99,37 @@ class DrawEngine {
     final compounds = picked.where((e) => e.compound);
     final others = picked.where((e) => !e.compound);
     return [...compounds, ...others];
+  }
+
+  /// Replacements for [current] inside [workout]: same body part, same
+  /// equipment and level rules, no pattern used by the other exercises,
+  /// and the lower-back limit still holds.
+  List<Exercise> swapCandidates(
+    Exercise current,
+    List<Exercise> workout,
+    DrawSettings settings, {
+    required Random random,
+    Set<String> excluded = const {},
+    Set<String> skip = const {},
+    int count = 3,
+  }) {
+    final others = workout.where((e) => e.id != current.id).toList();
+    final usedPatterns = others.map((e) => e.pattern).toSet();
+    final heavyBack = others.where((e) => e.heavyLowerBack).length;
+    final base = settings.copyWith(parts: {current.part});
+    final candidates =
+        eligible(base, excluded: excluded)
+            .where(
+              (e) =>
+                  e.id != current.id &&
+                  !skip.contains(e.id) &&
+                  !workout.contains(e) &&
+                  !usedPatterns.contains(e.pattern) &&
+                  !(e.heavyLowerBack && heavyBack >= 1),
+            )
+            .toList()
+          ..shuffle(random);
+    return candidates.take(count).toList();
   }
 
   /// Same number for everyone on the same calendar day.
