@@ -102,6 +102,28 @@ updated: 2026-12-04
 \* 다시 뽑기 횟수는 재설치로 초기화되는 악용 여지가 있지만 1.0에선 기기 단위로 둔다.
 
 ## 세팅 순서 (키 발급)
+
+### Supabase 프로젝트 (2026-12-04 생성)
+| 항목 | 값 |
+| --- | --- |
+| 프로젝트 | `TodaySet` (ref `gaudogzaljvrkhqaburl`), 리전 ap-northeast-2 (서울), EJ-pro's Org, Free |
+| URL | `https://gaudogzaljvrkhqaburl.supabase.co` |
+| 콜백 URL (Google·카카오 콘솔에 등록) | `https://gaudogzaljvrkhqaburl.supabase.co/auth/v1/callback` |
+| 적용된 마이그레이션 | `init`, `fk_covering_indexes` (테이블 7개, RLS 정책 20개) |
+| 공개 키 | `.env.json`에 기록 (git 제외) |
+
+보안 검사 경고 1건: `delete_my_account()`를 로그인 사용자가 실행 가능 → **의도된 것**(본인 계정만 삭제, `auth.uid()` 기준).
+
+### 등록할 값 (비밀 아님)
+| 항목 | 값 |
+| --- | --- |
+| 패키지명 / 번들 ID | `com.ejpro.todayset` |
+| 로그인 콜백 딥링크 | `com.ejpro.todayset://login-callback` |
+| 디버그 키 SHA-1 (이 PC `~/.android/debug.keystore`) | `EA:EF:8D:81:C4:75:15:E3:A3:99:0E:46:8E:8F:3B:D4:3B:C7:7C:01` |
+| 디버그 키 해시 (카카오용, SHA-1 Base64) | `6u+NgcR1FeOjmQ5Gjo871DvHfAE=` |
+| 업로드 키 SHA-1 / 키 해시 | 아직 없음 (출시용 키스토어 만들 때 추가) |
+| Play 앱 서명 키 SHA-1 / 키 해시 | Play Console에 앱 등록 후 추가 |
+
 ### 1. Supabase
 1. supabase.com › New project › Region **Northeast Asia (Seoul)**, DB 비밀번호는 비밀번호 관리자에 보관.
 2. SQL Editor에 `supabase/migrations/20261204000000_init.sql` 전체 붙여넣고 실행. (CLI를 쓰면 `supabase link` 후 `supabase db push`)
