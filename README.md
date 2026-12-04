@@ -4,9 +4,13 @@ Spin today's workout. 룰렛을 돌리면 오늘 할 운동이 정해지는 헬�
 
 ## 처음 실행 (Windows, 저장소 루트에서)
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup.ps1   # pubspec.yaml, android/, ios/ 생성 → analyze → test
-flutter run
+flutter pub get
+python tools/build_repdb_catalog.py   # lib/data/catalog.g.dart, assets/exercises (local-media/repdb 필요)
+python tools/build_gymvisual.py       # assets/gymvisual (local-media/gymvisual 필요)
+dart run build_runner build           # drift 코드 생성
+flutter run                           # 로그인까지 쓰려면 --dart-define-from-file=.env.json
 ```
+운동 데이터·영상은 라이선스 때문에 저장소에 없고 `local-media/`(git 제외)에서 만듭니다. 자세한 건 `docs/02 Dev/개발 환경 세팅.md`.
 `flutter` 명령을 못 찾으면 Flutter SDK의 `bin` 폴더(예: `C:\src\flutter\bin`)를 PATH에 추가하고 터미널을 다시 여세요.
 
 ## 구조

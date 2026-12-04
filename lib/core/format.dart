@@ -1,40 +1,5 @@
 import '../domain/models.dart';
 
-const List<String> _weekdays = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-const List<String> _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-String weekdayName(DateTime d) => _weekdays[d.weekday - 1];
-String weekdayShort(DateTime d) => _weekdays[d.weekday - 1].substring(0, 3);
-String monthName(DateTime d) => _months[d.month - 1];
-String monthShort(DateTime d) => _months[d.month - 1].substring(0, 3);
-
-/// "Thursday, Dec 3"
-String longDate(DateTime d) => '${weekdayName(d)}, ${monthShort(d)} ${d.day}';
-
-/// "Wed, Dec 2"
-String shortDate(DateTime d) => '${weekdayShort(d)}, ${monthShort(d)} ${d.day}';
-
 /// "12:04" or "1:02:10"
 String clock(Duration d) {
   final h = d.inHours;

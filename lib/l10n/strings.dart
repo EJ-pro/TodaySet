@@ -142,7 +142,6 @@ class S {
       : const ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
   // ---- tabs ----
-  String get tabSpin => _t('Spin', '뽑기');
   String get tabHome => _t('Home', '홈');
 
   // ---- home dashboard ----
@@ -190,10 +189,6 @@ class S {
   );
   String get spinSheetTitle => _t("Today's draw", '오늘의 뽑기');
   String activeDays(int n) => _t(n == 1 ? '1 day' : '$n days', '$n일 운동');
-  String monthLabel(DateTime d, int days) => _t(
-    '${monthOnly(d)}: worked out on $days days',
-    '${monthOnly(d)}: $days일 운동',
-  );
   String get partBalance => _t('Part balance', '부위 균형');
   String get last4Weeks => _t('Last 4 weeks', '최근 4주');
   String lagging(BodyPart p) => _t(
@@ -562,15 +557,6 @@ class S {
   String get sets => _t('Sets', '세트');
   String volume(String unit) => _t('Volume $unit', '볼륨 $unit');
   String get exercisesStat => _t('Exercises', '운동');
-  String get newCard => _t('NEW CARD UNLOCKED', '새 카드 획득');
-  String get collectionEyebrow => _t('COLLECTION', '도감');
-  String get noNewCard => _t(
-    'No new card this time. Spin something new tomorrow.',
-    '이번엔 새 카드가 없어요. 내일은 새로운 운동을 뽑아 보세요.',
-  );
-  String collectionCount(int got, int total) =>
-      _t('Collection $got / $total', '도감 $got / $total');
-  String moreNew(int n) => _t(' · +$n more new', ' · 새 카드 $n장 더');
   String get newBest => _t('New best', '최고 기록');
   String get share => _t('Share', '공유');
   String get shareSoon =>
@@ -601,7 +587,6 @@ class S {
 
   // ---- collection ----
   String get collection => _t('Collection', '도감');
-  String cardsOf(int total) => _t('/ $total cards', '/ $total장');
   String get all => _t('All', '전체');
 
   // ---- me ----
