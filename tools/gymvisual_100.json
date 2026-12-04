@@ -1,0 +1,505 @@
+{
+ "_note": "TodaySet: RepDB exercise id -> Gym visual video id (100 free videos, 2026-12-03). Videos themselves are not in git.",
+ "videos": [
+  {
+   "repdbId": "bench-press",
+   "gvId": "002512",
+   "gvName": "Barbell Bench Press"
+  },
+  {
+   "repdbId": "incline-bench-press",
+   "gvId": "004712",
+   "gvName": "Barbell Incline Bench Press"
+  },
+  {
+   "repdbId": "db-bench-press",
+   "gvId": "028912",
+   "gvName": "Dumbbell Bench Press"
+  },
+  {
+   "repdbId": "incline-db-press",
+   "gvId": "031412",
+   "gvName": "Dumbbell Incline Bench Press"
+  },
+  {
+   "repdbId": "decline-bench-press-barbell",
+   "gvId": "003312",
+   "gvName": "Barbell Decline Bench Press"
+  },
+  {
+   "repdbId": "db-fly",
+   "gvId": "030812",
+   "gvName": "Dumbbell Fly"
+  },
+  {
+   "repdbId": "incline-dumbbell-fly",
+   "gvId": "031912",
+   "gvName": "Dumbbell Incline Fly"
+  },
+  {
+   "repdbId": "cable-fly",
+   "gvId": "022712",
+   "gvName": "Cable Standing Fly"
+  },
+  {
+   "repdbId": "pec-deck",
+   "gvId": "103012",
+   "gvName": "Lever Pec Deck Fly"
+  },
+  {
+   "repdbId": "chest-press-machine",
+   "gvId": "057712",
+   "gvName": "Lever Chest Press"
+  },
+  {
+   "repdbId": "push-up",
+   "gvId": "066212",
+   "gvName": "Push-up"
+  },
+  {
+   "repdbId": "incline-push-ups",
+   "gvId": "049312",
+   "gvName": "Incline Push-up"
+  },
+  {
+   "repdbId": "decline-push-up",
+   "gvId": "027912",
+   "gvName": "Decline Push-Up"
+  },
+  {
+   "repdbId": "diamond-push-ups",
+   "gvId": "028312",
+   "gvName": "Diamond Push-up"
+  },
+  {
+   "repdbId": "dips",
+   "gvId": "025112",
+   "gvName": "Chest Dip"
+  },
+  {
+   "repdbId": "smith-machine-bench-press",
+   "gvId": "074812",
+   "gvName": "Smith Bench Press"
+  },
+  {
+   "repdbId": "deadlift",
+   "gvId": "003212",
+   "gvName": "Barbell Deadlift"
+  },
+  {
+   "repdbId": "pull-up",
+   "gvId": "065212",
+   "gvName": "Pull-up"
+  },
+  {
+   "repdbId": "chin-ups",
+   "gvId": "132612",
+   "gvName": "Chin-Up"
+  },
+  {
+   "repdbId": "lat-pulldown",
+   "gvId": "019812",
+   "gvName": "Cable Pulldown"
+  },
+  {
+   "repdbId": "close-grip-lat-pulldown",
+   "gvId": "104712",
+   "gvName": "Cable Close Grip Front Lat Pulldown"
+  },
+  {
+   "repdbId": "barbell-row",
+   "gvId": "002712",
+   "gvName": "Barbell Bent Over Row"
+  },
+  {
+   "repdbId": "pendlay-row",
+   "gvId": "301712",
+   "gvName": "Barbell Pendlay Row"
+  },
+  {
+   "repdbId": "t-bar-row",
+   "gvId": "060612",
+   "gvName": "Lever T-bar Row (plate loaded)"
+  },
+  {
+   "repdbId": "single-arm-db-row",
+   "gvId": "483712",
+   "gvName": "Dumbbell Single Arm Bent Over Row"
+  },
+  {
+   "repdbId": "bent-over-db-row",
+   "gvId": "029212",
+   "gvName": "Dumbbell Bent over Row"
+  },
+  {
+   "repdbId": "seated-cable-row",
+   "gvId": "086112",
+   "gvName": "Cable seated row"
+  },
+  {
+   "repdbId": "chest-supported-machine-row",
+   "gvId": "135012",
+   "gvName": "Lever Seated Row"
+  },
+  {
+   "repdbId": "inverted-row",
+   "gvId": "049912",
+   "gvName": "Inverted Row"
+  },
+  {
+   "repdbId": "straight-arm-pulldown",
+   "gvId": "023812",
+   "gvName": "Cable Straight Arm Pulldown"
+  },
+  {
+   "repdbId": "back-extension",
+   "gvId": "048912",
+   "gvName": "Hyperextension"
+  },
+  {
+   "repdbId": "hex-bar-deadlift",
+   "gvId": "081112",
+   "gvName": "Trap Bar Deadlift"
+  },
+  {
+   "repdbId": "rack-pull",
+   "gvId": "007412",
+   "gvName": "Barbell Rack Pull"
+  },
+  {
+   "repdbId": "superman",
+   "gvId": "343612",
+   "gvName": "Superman (male)"
+  },
+  {
+   "repdbId": "ohp",
+   "gvId": "116212",
+   "gvName": "Barbell Standing Military Press"
+  },
+  {
+   "repdbId": "dumbbell-upright-row",
+   "gvId": "043712",
+   "gvName": "Dumbbell Upright Row"
+  },
+  {
+   "repdbId": "seated-db-press",
+   "gvId": "040512",
+   "gvName": "Dumbbell Seated Shoulder Press"
+  },
+  {
+   "repdbId": "arnold-press",
+   "gvId": "213712",
+   "gvName": "Dumbbell Arnold Press"
+  },
+  {
+   "repdbId": "machine-shoulder-press",
+   "gvId": "060312",
+   "gvName": "Lever Shoulder Press (plate loaded)"
+  },
+  {
+   "repdbId": "lateral-raise",
+   "gvId": "033412",
+   "gvName": "Dumbbell Lateral Raise"
+  },
+  {
+   "repdbId": "cable-lateral-raise",
+   "gvId": "017812",
+   "gvName": "Cable Lateral Raise"
+  },
+  {
+   "repdbId": "dumbbell-front-raise",
+   "gvId": "031012",
+   "gvName": "Dumbbell Front Raise"
+  },
+  {
+   "repdbId": "rear-delt-fly",
+   "gvId": "038012",
+   "gvName": "Dumbbell Rear Lateral Raise"
+  },
+  {
+   "repdbId": "face-pull",
+   "gvId": "565612",
+   "gvName": "Cable Standing Face Pull (with rope)"
+  },
+  {
+   "repdbId": "upright-row",
+   "gvId": "012112",
+   "gvName": "Barbell Upright Row"
+  },
+  {
+   "repdbId": "shrug",
+   "gvId": "009512",
+   "gvName": "Barbell Shrug"
+  },
+  {
+   "repdbId": "db-shrug",
+   "gvId": "040612",
+   "gvName": "Dumbbell Shrug"
+  },
+  {
+   "repdbId": "pike-push-ups",
+   "gvId": "292112",
+   "gvName": "Pike Push-up"
+  },
+  {
+   "repdbId": "barbell-curl",
+   "gvId": "003112",
+   "gvName": "Barbell Curl"
+  },
+  {
+   "repdbId": "bicep-curl",
+   "gvId": "028512",
+   "gvName": "Dumbbell Alternate Biceps Curl"
+  },
+  {
+   "repdbId": "hammer-curl",
+   "gvId": "031312",
+   "gvName": "Dumbbell Hammer Curl"
+  },
+  {
+   "repdbId": "preacher-curl",
+   "gvId": "640612",
+   "gvName": "EZ Barbell Preacher Curl"
+  },
+  {
+   "repdbId": "ez-bar-curl",
+   "gvId": "044712",
+   "gvName": "EZ Barbell Curl"
+  },
+  {
+   "repdbId": "concentration-curl",
+   "gvId": "029712",
+   "gvName": "Dumbbell Concentration Curl"
+  },
+  {
+   "repdbId": "cable-curl",
+   "gvId": "086812",
+   "gvName": "Cable Curl"
+  },
+  {
+   "repdbId": "incline-db-curl",
+   "gvId": "031712",
+   "gvName": "Dumbbell Incline Curl"
+  },
+  {
+   "repdbId": "tricep-pushdown",
+   "gvId": "020112",
+   "gvName": "Cable Pushdown"
+  },
+  {
+   "repdbId": "cable-overhead-tricep-extension",
+   "gvId": "019412",
+   "gvName": "Cable Overhead Triceps Extension (rope attachment)"
+  },
+  {
+   "repdbId": "skull-crusher",
+   "gvId": "006012",
+   "gvName": "Barbell Lying Triceps Extension Skull Crusher"
+  },
+  {
+   "repdbId": "overhead-tricep-extension",
+   "gvId": "218812",
+   "gvName": "Dumbbell Seated Triceps Extension"
+  },
+  {
+   "repdbId": "close-grip-bench-press",
+   "gvId": "003012",
+   "gvName": "Barbell Close Grip Bench Press"
+  },
+  {
+   "repdbId": "tricep-kickback",
+   "gvId": "033312",
+   "gvName": "Dumbbell Kickback"
+  },
+  {
+   "repdbId": "bench-dips",
+   "gvId": "012912",
+   "gvName": "Bench Dip (knees bent)"
+  },
+  {
+   "repdbId": "barbell-wrist-curl",
+   "gvId": "012612",
+   "gvName": "Barbell Wrist Curl"
+  },
+  {
+   "repdbId": "squat",
+   "gvId": "004312",
+   "gvName": "Barbell Full Squat"
+  },
+  {
+   "repdbId": "front-squat",
+   "gvId": "004212",
+   "gvName": "Barbell Front Squat"
+  },
+  {
+   "repdbId": "goblet-squat",
+   "gvId": "053412",
+   "gvName": "Kettlebell Goblet Squat"
+  },
+  {
+   "repdbId": "leg-press",
+   "gvId": "073912",
+   "gvName": "Sled 45 degrees Leg Press"
+  },
+  {
+   "repdbId": "hack-squat",
+   "gvId": "074312",
+   "gvName": "Sled Hack Squat"
+  },
+  {
+   "repdbId": "romanian-deadlift",
+   "gvId": "008512",
+   "gvName": "Barbell Romanian Deadlift"
+  },
+  {
+   "repdbId": "dumbbell-romanian-deadlift",
+   "gvId": "145912",
+   "gvName": "Dumbbell Romanian Deadlift"
+  },
+  {
+   "repdbId": "bulgarian-split-squat",
+   "gvId": "353312",
+   "gvName": "Bulgarian Split Squat"
+  },
+  {
+   "repdbId": "lunge",
+   "gvId": "347012",
+   "gvName": "Forward Lunge (male)"
+  },
+  {
+   "repdbId": "walking-lunge",
+   "gvId": "146012",
+   "gvName": "Walking Lunge"
+  },
+  {
+   "repdbId": "reverse-lunge",
+   "gvId": "038112",
+   "gvName": "Dumbbell Rear Lunge"
+  },
+  {
+   "repdbId": "step-ups",
+   "gvId": "949012",
+   "gvName": "Step-up on Box"
+  },
+  {
+   "repdbId": "hip-thrust",
+   "gvId": "106012",
+   "gvName": "Barbell Hip Thrust"
+  },
+  {
+   "repdbId": "dumbbell-hip-thrust",
+   "gvId": "474212",
+   "gvName": "Dumbbell Hip Thrust"
+  },
+  {
+   "repdbId": "leg-extension",
+   "gvId": "058512",
+   "gvName": "Lever Leg Extension"
+  },
+  {
+   "repdbId": "leg-curl",
+   "gvId": "058612",
+   "gvName": "Lever Lying Leg Curl"
+  },
+  {
+   "repdbId": "seated-leg-curl",
+   "gvId": "059912",
+   "gvName": "Lever Seated Leg Curl"
+  },
+  {
+   "repdbId": "standing-calf-raise",
+   "gvId": "060512",
+   "gvName": "Lever Standing Calf Raise"
+  },
+  {
+   "repdbId": "seated-calf-raise",
+   "gvId": "059412",
+   "gvName": "Lever Seated Calf Raise (plate loaded)"
+  },
+  {
+   "repdbId": "sumo-deadlift",
+   "gvId": "011712",
+   "gvName": "Barbell Sumo Deadlift"
+  },
+  {
+   "repdbId": "bodyweight-squat",
+   "gvId": "119712",
+   "gvName": "Bodyweight Squat (male)"
+  },
+  {
+   "repdbId": "jump-squat",
+   "gvId": "051412",
+   "gvName": "Jump Squat"
+  },
+  {
+   "repdbId": "plank",
+   "gvId": "046312",
+   "gvName": "Front Plank (male)"
+  },
+  {
+   "repdbId": "side-plank",
+   "gvId": "071512",
+   "gvName": "Side Plank (male)"
+  },
+  {
+   "repdbId": "crunches",
+   "gvId": "027412",
+   "gvName": "Crunch Floor (male)"
+  },
+  {
+   "repdbId": "sit-ups",
+   "gvId": "367912",
+   "gvName": "Sit-up with Arms on Chest"
+  },
+  {
+   "repdbId": "bicycle-crunch",
+   "gvId": "621112",
+   "gvName": "Bicycle Crunch (male)"
+  },
+  {
+   "repdbId": "russian-twist",
+   "gvId": "068712",
+   "gvName": "Russian Twist"
+  },
+  {
+   "repdbId": "hanging-leg-raise",
+   "gvId": "047212",
+   "gvName": "Hanging Leg Raise"
+  },
+  {
+   "repdbId": "hanging-knee-raise",
+   "gvId": "981912",
+   "gvName": "Hanging Knee Raise (male)"
+  },
+  {
+   "repdbId": "lying-leg-raise",
+   "gvId": "116312",
+   "gvName": "Lying Leg Raise"
+  },
+  {
+   "repdbId": "reverse-crunches",
+   "gvId": "087212",
+   "gvName": "Reverse Crunch"
+  },
+  {
+   "repdbId": "v-ups",
+   "gvId": "362212",
+   "gvName": "V-up (male)"
+  },
+  {
+   "repdbId": "dead-bug",
+   "gvId": "027612",
+   "gvName": "Dead Bug"
+  },
+  {
+   "repdbId": "cable-crunch",
+   "gvId": "017512",
+   "gvName": "Cable Kneeling Crunch"
+  },
+  {
+   "repdbId": "ab-wheel-rollout",
+   "gvId": "085712",
+   "gvName": "Wheel Rollout"
+  }
+ ]
+}

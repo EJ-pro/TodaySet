@@ -31,12 +31,47 @@ ios/Runner/GeneratedPluginRegistrant.*
 .env
 .env.*
 !.env.example
+!.env.example.json
 
 # Obsidian (keep shared settings, ignore personal layout)
 docs/.obsidian/workspace*.json
 docs/.obsidian/cache
 docs/.trash/
 
+# Local reference clips pending redistribution rights
+/local-media/helbotin/
+/assets/media/
+
 # OS
 .DS_Store
 Thumbs.db
+
+# Exercise data from the Helbotin team project: redistribution rights unconfirmed
+# (the generated lib/data/catalog.g.dart is committed; regenerate with tools/build_app_catalog.py)
+/docs/helbotin-video-inventory.json
+/docs/todayset-exercise-catalog-auto.json
+/docs/todayset-exercise-catalog-full-draft.json
+/docs/todayset-exercise-catalog-merged-draft.json
+
+# Local logs
+analyze-log.txt
+test-log.txt
+
+# RepDB free dataset: in-app use only, no redistribution as a dataset (public repo).
+# Rebuild locally: python tools/build_repdb_catalog.py
+/local-media/repdb/
+/local-media/repdb-ko/
+/assets/exercises/*
+/assets/repdb-samples/
+!/assets/exercises/.gitkeep
+/lib/data/catalog.g.dart
+/docs/repdb-catalog-review.json
+
+# Gym visual catalogue list and the videos they send (not ours to publish)
+/docs/Gym-Visual-EXERCISES-list.xlsx
+/assets/gymvisual/*
+!/assets/gymvisual/.gitkeep
+/local-media/gymvisual/
+
+# Everything under local-media stays on this machine (licensed media, translations).
+/local-media/

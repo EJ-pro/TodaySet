@@ -1,0 +1,100 @@
+1. 002512 - Barbell Bench Press
+2. 004712 - Barbell Incline Bench Press
+3. 028912 - Dumbbell Bench Press
+4. 031412 - Dumbbell Incline Bench Press
+5. 003312 - Barbell Decline Bench Press
+6. 030812 - Dumbbell Fly
+7. 031912 - Dumbbell Incline Fly
+8. 022712 - Cable Standing Fly
+9. 103012 - Lever Pec Deck Fly
+10. 057712 - Lever Chest Press
+11. 066212 - Push-up
+12. 049312 - Incline Push-up
+13. 027912 - Decline Push-Up
+14. 028312 - Diamond Push-up
+15. 025112 - Chest Dip
+16. 074812 - Smith Bench Press
+17. 003212 - Barbell Deadlift
+18. 065212 - Pull-up
+19. 132612 - Chin-Up
+20. 019812 - Cable Pulldown
+21. 104712 - Cable Close Grip Front Lat Pulldown
+22. 002712 - Barbell Bent Over Row
+23. 301712 - Barbell Pendlay Row
+24. 060612 - Lever T-bar Row (plate loaded)
+25. 483712 - Dumbbell Single Arm Bent Over Row
+26. 029212 - Dumbbell Bent over Row
+27. 086112 - Cable seated row
+28. 135012 - Lever Seated Row
+29. 049912 - Inverted Row
+30. 023812 - Cable Straight Arm Pulldown
+31. 048912 - Hyperextension
+32. 081112 - Trap Bar Deadlift
+33. 007412 - Barbell Rack Pull
+34. 343612 - Superman (male)
+35. 116212 - Barbell Standing Military Press
+36. 043712 - Dumbbell Upright Row
+37. 040512 - Dumbbell Seated Shoulder Press
+38. 213712 - Dumbbell Arnold Press
+39. 060312 - Lever Shoulder Press (plate loaded)
+40. 033412 - Dumbbell Lateral Raise
+41. 017812 - Cable Lateral Raise
+42. 031012 - Dumbbell Front Raise
+43. 038012 - Dumbbell Rear Lateral Raise
+44. 565612 - Cable Standing Face Pull (with rope)
+45. 012112 - Barbell Upright Row
+46. 009512 - Barbell Shrug
+47. 040612 - Dumbbell Shrug
+48. 292112 - Pike Push-up
+49. 003112 - Barbell Curl
+50. 028512 - Dumbbell Alternate Biceps Curl
+51. 031312 - Dumbbell Hammer Curl
+52. 640612 - EZ Barbell Preacher Curl
+53. 044712 - EZ Barbell Curl
+54. 029712 - Dumbbell Concentration Curl
+55. 086812 - Cable Curl
+56. 031712 - Dumbbell Incline Curl
+57. 020112 - Cable Pushdown
+58. 019412 - Cable Overhead Triceps Extension (rope attachment)
+59. 006012 - Barbell Lying Triceps Extension Skull Crusher
+60. 218812 - Dumbbell Seated Triceps Extension
+61. 003012 - Barbell Close Grip Bench Press
+62. 033312 - Dumbbell Kickback
+63. 012912 - Bench Dip (knees bent)
+64. 012612 - Barbell Wrist Curl
+65. 004312 - Barbell Full Squat
+66. 004212 - Barbell Front Squat
+67. 053412 - Kettlebell Goblet Squat
+68. 073912 - Sled 45 degrees Leg Press
+69. 074312 - Sled Hack Squat
+70. 008512 - Barbell Romanian Deadlift
+71. 145912 - Dumbbell Romanian Deadlift
+72. 353312 - Bulgarian Split Squat
+73. 347012 - Forward Lunge (male)
+74. 146012 - Walking Lunge
+75. 038112 - Dumbbell Rear Lunge
+76. 949012 - Step-up on Box
+77. 106012 - Barbell Hip Thrust
+78. 474212 - Dumbbell Hip Thrust
+79. 058512 - Lever Leg Extension
+80. 058612 - Lever Lying Leg Curl
+81. 059912 - Lever Seated Leg Curl
+82. 060512 - Lever Standing Calf Raise
+83. 059412 - Lever Seated Calf Raise (plate loaded)
+84. 011712 - Barbell Sumo Deadlift
+85. 119712 - Bodyweight Squat (male)
+86. 051412 - Jump Squat
+87. 046312 - Front Plank (male)
+88. 071512 - Side Plank (male)
+89. 027412 - Crunch Floor (male)
+90. 367912 - Sit-up with Arms on Chest
+91. 621112 - Bicycle Crunch (male)
+92. 068712 - Russian Twist
+93. 047212 - Hanging Leg Raise
+94. 981912 - Hanging Knee Raise (male)
+95. 116312 - Lying Leg Raise
+96. 087212 - Reverse Crunch
+97. 362212 - V-up (male)
+98. 027612 - Dead Bug
+99. 017512 - Cable Kneeling Crunch
+100. 085712 - Wheel Rollout
