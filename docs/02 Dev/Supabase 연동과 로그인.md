@@ -9,10 +9,10 @@ updated: 2026-12-04
 ## 지금 상태 (2026-12-04)
 | 영역 | 상태 | 위치 |
 | --- | --- | --- |
-| 서버 스키마·RLS·계정 삭제 함수 | ✅ SQL 작성, **아직 적용 안 함** | `supabase/migrations/20261204000000_init.sql` |
+| 서버 스키마·RLS·계정 삭제 함수 | ✅ 서울 프로젝트에 적용 | `supabase/migrations/20261204000000_init.sql` |
 | 설정값 주입 | ✅ `--dart-define-from-file=.env.json` | `lib/core/env.dart`, `.env.example.json` |
 | 국가별 로그인 수단 | ✅ 순수 함수 + 테스트 | `lib/auth/login_provider.dart`, `test/login_provider_test.dart` |
-| 로그인 서비스 | ✅ 코드 뼈대 (Google·카카오·Apple), **실기기 미검증** | `lib/auth/supabase_auth_service.dart` |
+| 로그인 서비스 | ✅ Google·카카오 **실기기(갤럭시 S22 Ultra) 로그인 성공** 2026-12-04, Apple은 웹 OAuth(미검증) | `lib/auth/supabase_auth_service.dart` |
 | 로그인 화면·흐름 | ✅ 건강 안내 → 로그인 → 온보딩 | `lib/features/auth/login_screen.dart`, `lib/app.dart` |
 | 내 정보 › 계정 (로그아웃·계정 삭제 + 확인창) | ✅ | `lib/features/me/me_screen.dart` |
 | 동기화 | ⏳ 계약(인터페이스)만. 2단계 | `lib/sync/sync_service.dart` |

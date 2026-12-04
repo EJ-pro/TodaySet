@@ -63,6 +63,8 @@ class SupabaseAuthService extends AuthService {
     try {
       account = await google.authenticate();
     } on GoogleSignInException catch (e) {
+      // Config problems (SHA-1, client id) can also surface as "canceled".
+      debugPrint('TodaySet: Google sign-in: ${e.code} ${e.description}');
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthCancelled();
       }
@@ -83,6 +85,7 @@ class SupabaseAuthService extends AuthService {
         try {
           token = await kakao.UserApi.instance.loginWithKakaoTalk();
         } on PlatformException catch (e) {
+          debugPrint('TodaySet: KakaoTalk login: ${e.code} ${e.message}');
           // Backed out in KakaoTalk: stop. Other KakaoTalk failures (not
           // linked to an account, …): fall back to the account web login.
           if (e.code == 'CANCELED') throw const AuthCancelled();
@@ -92,6 +95,7 @@ class SupabaseAuthService extends AuthService {
         token = await kakao.UserApi.instance.loginWithKakaoAccount();
       }
     } on PlatformException catch (e) {
+      debugPrint('TodaySet: Kakao account login: ${e.code} ${e.message}');
       if (e.code == 'CANCELED') throw const AuthCancelled();
       rethrow;
     }

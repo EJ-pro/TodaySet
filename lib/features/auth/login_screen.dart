@@ -32,7 +32,8 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await auth.signIn(provider);
     } on AuthCancelled {
-      // Backed out: nothing to say.
+      // Backed out: nothing to show (the service logged the reason).
+      debugPrint('TodaySet: ${provider.name} sign-in cancelled');
     } catch (e, stack) {
       debugPrint('TodaySet: ${provider.name} sign-in failed: $e\n$stack');
       if (mounted) showToast(context, s.loginFailed);
