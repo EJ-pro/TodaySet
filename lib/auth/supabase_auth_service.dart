@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+// Hides its AuthUser: the app has its own (auth_service.dart).
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import '../core/env.dart';
 import 'auth_service.dart';
