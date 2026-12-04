@@ -5,8 +5,10 @@ import '../../core/widgets.dart';
 import '../../domain/models.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
+import '../profile/profile_widgets.dart';
 
-/// S01 First-run setup: equipment, level, unit. Skippable.
+/// S01 First-run setup: equipment, level, unit, about you, injuries.
+/// Skippable as a whole; the last two steps can each be left empty.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -19,15 +21,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   EquipmentAccess _access = EquipmentAccess.gym;
   Level _level = Level.beginner;
   WeightUnit _unit = WeightUnit.kg;
+  final ProfileDraft _profile = ProfileDraft();
+  final InjuryDraft _injury = InjuryDraft();
+  bool _useProfile = true;
+  bool _useInjury = true;
+
+  static const int _steps = 5;
 
   void _next() {
-    if (_step < 2) {
+    if (_step < _steps - 1) {
       setState(() => _step++);
       return;
     }
-    AppScope.read(
-      context,
-    ).completeOnboarding(access: _access, level: _level, unit: _unit);
+    final weight = _useProfile
+        ? parseNumber(_profile.weight, min: 20, max: 700)
+        : null;
+    final height = _useProfile
+        ? parseNumber(_profile.height, min: 80, max: 260)
+        : null;
+    final year = _useProfile
+        ? parseNumber(
+            _profile.birthYear,
+            min: 1900,
+            max: DateTime.now().year.toDouble(),
+          )?.toInt()
+        : null;
+    AppScope.read(context).completeOnboarding(
+      access: _access,
+      level: _level,
+      unit: _unit,
+      weightKg: weight == null
+          ? null
+          : (_unit == WeightUnit.kg ? weight : weight * AppState.kgPerLb),
+      heightCm: height,
+      birthYear: year,
+      sex: _useProfile ? _profile.sex : null,
+      injuries: _useInjury ? _injury.areas : null,
+      injuryNote: _useInjury ? _injury.note : null,
+    );
+  }
+
+  /// "Skip for now" on the optional steps: leave this step empty, go on.
+  void _skipStep() {
+    if (_step == 3) _useProfile = false;
+    if (_step == 4) _useInjury = false;
+    _next();
   }
 
   void _skip() => AppScope.read(context).completeOnboarding();
@@ -35,7 +73,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final List<Widget> options;
+    List<Widget> options = const [];
+    Widget? form;
     final String title;
     final String body;
     final String hint;
@@ -95,6 +134,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onTap: () => setState(() => _level = Level.advanced),
           ),
         ];
+      case 3:
+        title = s.obProfileTitle;
+        body = s.obProfileBody;
+        hint = s.obProfileHint;
+        form = ProfileForm(
+          draft: _profile,
+          unitLabel: _unit == WeightUnit.kg ? 'kg' : 'lb',
+          onChanged: () => _useProfile = true,
+        );
+      case 4:
+        title = s.obInjuryTitle;
+        body = s.obInjuryBody;
+        hint = s.obInjuryHint;
+        form = InjuryPicker(
+          draft: _injury,
+          onChanged: () => _useInjury = true,
+        );
       default:
         title = s.obUnitTitle;
         body = s.obUnitBody;
@@ -117,7 +173,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ];
     }
 
-    return Scaffold(
+    // System back goes to the previous step instead of closing the app.
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _step > 0) setState(() => _step--);
+      },
+      child: Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,7 +191,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(
                     child: Row(
                       children: [
-                        for (var i = 0; i < 3; i++) ...[
+                        for (var i = 0; i < _steps; i++) ...[
                           if (i > 0) const SizedBox(width: 6),
                           Expanded(
                             child: Container(
@@ -166,7 +228,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
                 children: [
                   Text(
-                    s.stepOf(_step + 1),
+                    s.stepOf(_step + 1, _steps),
                     style: AppText.inter(
                       13,
                       weight: FontWeight.w600,
@@ -197,6 +259,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: o,
                     ),
+                  ?form,
                 ],
               ),
             ),
@@ -206,9 +269,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   PrimaryButton(
-                    label: _step < 2 ? s.continueLabel : s.startSpinning,
+                    label: _step < _steps - 1
+                        ? s.continueLabel
+                        : s.startSpinning,
                     onPressed: _next,
                   ),
+                  if (_step >= 3) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _skipStep,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size.fromHeight(44),
+                      ),
+                      child: Text(
+                        s.skipForNow,
+                        style: AppText.inter(
+                          15,
+                          weight: FontWeight.w600,
+                          color: AppColors.textSoft,
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Text(
                     hint,
@@ -221,6 +303,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -255,7 +338,7 @@ class _OptionCard extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: selected ? AppColors.accent : AppColors.surface2,
+                color: selected ? AppColors.accentFill : AppColors.surface2,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(

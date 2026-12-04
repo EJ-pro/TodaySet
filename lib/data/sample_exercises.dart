@@ -1,18 +1,13 @@
 import '../domain/models.dart';
 
-/// Starter set of 36 exercises. IDs and Korean names come from
-/// docs/todayset-exercise-catalog-full-draft.json; tags (part, pattern,
-/// level, ...) are set here until the catalog is classified.
-/// Videos and thumbnails live in assets/media/ (git-ignored until the
-/// redistribution rights are confirmed). These hand-set tags win over the
-/// guesses in lib/data/catalog.g.dart (tools/build_app_catalog.py).
+/// 36 hand-tagged exercises used as fixtures by the draw-engine tests.
+/// They have no images and are not part of the app catalog
+/// (lib/data/catalog.g.dart, built from RepDB by tools/build_repdb_catalog.py).
 const List<Exercise> kSampleExercises = [
   // Chest
   Exercise(
     id: 'push_up',
     nameKo: '푸시업',
-    video: 'assets/media/videos/push_up.mp4',
-    thumb: 'assets/media/thumbs/push_up.jpg',
     number: 1,
     name: 'Push-up',
     part: BodyPart.chest,
@@ -35,8 +30,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'barbell_bench_press',
     nameKo: '바벨 벤치 프레스',
-    video: 'assets/media/videos/barbell_bench_press.mp4',
-    thumb: 'assets/media/thumbs/barbell_bench_press.jpg',
     number: 2,
     name: 'Barbell Bench Press',
     part: BodyPart.chest,
@@ -50,8 +43,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_bench_press',
     nameKo: '덤벨 벤치 프레스',
-    video: 'assets/media/videos/dumbbell_bench_press.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_bench_press.jpg',
     number: 3,
     name: 'Dumbbell Bench Press',
     part: BodyPart.chest,
@@ -62,8 +53,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'incline_dumbbell_bench_press',
     nameKo: '인클라인 덤벨 벤치 프레스',
-    video: 'assets/media/videos/incline_dumbbell_bench_press.mp4',
-    thumb: 'assets/media/thumbs/incline_dumbbell_bench_press.jpg',
     number: 4,
     name: 'Incline Dumbbell Press',
     part: BodyPart.chest,
@@ -74,8 +63,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_fly',
     nameKo: '덤벨 플라이',
-    video: 'assets/media/videos/dumbbell_fly.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_fly.jpg',
     number: 5,
     name: 'Dumbbell Fly',
     part: BodyPart.chest,
@@ -86,8 +73,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'cable_crossover',
     nameKo: '케이블 크로스오버',
-    video: 'assets/media/videos/cable_crossover.mp4',
-    thumb: 'assets/media/thumbs/cable_crossover.jpg',
     number: 6,
     name: 'Cable Crossover',
     part: BodyPart.chest,
@@ -99,8 +84,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'pull_up',
     nameKo: '풀 업',
-    video: 'assets/media/videos/pull_up.mp4',
-    thumb: 'assets/media/thumbs/pull_up.jpg',
     number: 7,
     name: 'Pull-up',
     part: BodyPart.back,
@@ -114,8 +97,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'lat_pulldown',
     nameKo: '랫 풀다운',
-    video: 'assets/media/videos/lat_pulldown.mp4',
-    thumb: 'assets/media/thumbs/lat_pulldown.jpg',
     number: 8,
     name: 'Lat Pulldown',
     part: BodyPart.back,
@@ -126,8 +107,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'barbell_row',
     nameKo: '바벨 로우',
-    video: 'assets/media/videos/barbell_row.mp4',
-    thumb: 'assets/media/thumbs/barbell_row.jpg',
     number: 9,
     name: 'Barbell Row',
     part: BodyPart.back,
@@ -140,8 +119,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'one_arm_dumbbell_row',
     nameKo: '원 암 덤벨 로우',
-    video: 'assets/media/videos/one_arm_dumbbell_row.mp4',
-    thumb: 'assets/media/thumbs/one_arm_dumbbell_row.jpg',
     number: 10,
     name: 'One-arm Dumbbell Row',
     part: BodyPart.back,
@@ -152,8 +129,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'seated_cable_row',
     nameKo: '시티드 케이블 로우',
-    video: 'assets/media/videos/seated_cable_row.mp4',
-    thumb: 'assets/media/thumbs/seated_cable_row.jpg',
     number: 11,
     name: 'Seated Cable Row',
     part: BodyPart.back,
@@ -164,8 +139,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'deadlift',
     nameKo: '데드리프트',
-    video: 'assets/media/videos/deadlift.mp4',
-    thumb: 'assets/media/thumbs/deadlift.jpg',
     number: 12,
     name: 'Deadlift',
     part: BodyPart.back,
@@ -180,8 +153,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'superman',
     nameKo: '슈퍼맨',
-    video: 'assets/media/videos/superman.mp4',
-    thumb: 'assets/media/thumbs/superman.jpg',
     number: 13,
     name: 'Superman Hold',
     part: BodyPart.back,
@@ -194,8 +165,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'overhead_press',
     nameKo: '오버헤드 프레스',
-    video: 'assets/media/videos/overhead_press.mp4',
-    thumb: 'assets/media/thumbs/overhead_press.jpg',
     number: 14,
     name: 'Overhead Press',
     part: BodyPart.shoulders,
@@ -208,8 +177,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_shoulder_press',
     nameKo: '덤벨 숄더 프레스',
-    video: 'assets/media/videos/dumbbell_shoulder_press.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_shoulder_press.jpg',
     number: 15,
     name: 'Dumbbell Shoulder Press',
     part: BodyPart.shoulders,
@@ -220,8 +187,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'pike_push_up',
     nameKo: '파이크 푸쉬업',
-    video: 'assets/media/videos/pike_push_up.mp4',
-    thumb: 'assets/media/thumbs/pike_push_up.jpg',
     number: 16,
     name: 'Pike Push-up',
     part: BodyPart.shoulders,
@@ -234,8 +199,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_lateral_raise',
     nameKo: '덤벨 레터럴 레이즈',
-    video: 'assets/media/videos/dumbbell_lateral_raise.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_lateral_raise.jpg',
     number: 17,
     name: 'Lateral Raise',
     part: BodyPart.shoulders,
@@ -246,8 +209,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'face_pull',
     nameKo: '페이스 풀',
-    video: 'assets/media/videos/face_pull.mp4',
-    thumb: 'assets/media/thumbs/face_pull.jpg',
     number: 18,
     name: 'Face Pull',
     part: BodyPart.shoulders,
@@ -259,8 +220,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_bicep_curl',
     nameKo: '덤벨 바이셉 컬',
-    video: 'assets/media/videos/dumbbell_bicep_curl.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_bicep_curl.jpg',
     number: 19,
     name: 'Dumbbell Curl',
     part: BodyPart.arms,
@@ -270,8 +229,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_hammer_curl',
     nameKo: '덤벨 해머 컬',
-    video: 'assets/media/videos/dumbbell_hammer_curl.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_hammer_curl.jpg',
     number: 20,
     name: 'Hammer Curl',
     part: BodyPart.arms,
@@ -281,8 +238,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'bench_dips',
     nameKo: '벤치 딥스',
-    video: 'assets/media/videos/bench_dips.mp4',
-    thumb: 'assets/media/thumbs/bench_dips.jpg',
     number: 21,
     name: 'Bench Dip',
     part: BodyPart.arms,
@@ -294,8 +249,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'cable_tricep_pushdown',
     nameKo: '케이블 트라이셉 푸쉬다운',
-    video: 'assets/media/videos/cable_tricep_pushdown.mp4',
-    thumb: 'assets/media/thumbs/cable_tricep_pushdown.jpg',
     number: 22,
     name: 'Triceps Pushdown',
     part: BodyPart.arms,
@@ -306,8 +259,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'diamond_push_up',
     nameKo: '다이아몬드 푸쉬업',
-    video: 'assets/media/videos/diamond_push_up.mp4',
-    thumb: 'assets/media/thumbs/diamond_push_up.jpg',
     number: 23,
     name: 'Diamond Push-up',
     part: BodyPart.arms,
@@ -320,8 +271,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'squat',
     nameKo: '스쿼트',
-    video: 'assets/media/videos/squat.mp4',
-    thumb: 'assets/media/thumbs/squat.jpg',
     number: 24,
     name: 'Bodyweight Squat',
     part: BodyPart.legs,
@@ -334,8 +283,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'goblet_squat',
     nameKo: '고블릿 스쿼트',
-    video: 'assets/media/videos/goblet_squat.mp4',
-    thumb: 'assets/media/thumbs/goblet_squat.jpg',
     number: 25,
     name: 'Goblet Squat',
     part: BodyPart.legs,
@@ -346,8 +293,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'barbell_squat',
     nameKo: '바벨 스쿼트',
-    video: 'assets/media/videos/barbell_squat.mp4',
-    thumb: 'assets/media/thumbs/barbell_squat.jpg',
     number: 26,
     name: 'Barbell Back Squat',
     part: BodyPart.legs,
@@ -372,8 +317,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'walking_lunge',
     nameKo: '워킹 런지',
-    video: 'assets/media/videos/walking_lunge.mp4',
-    thumb: 'assets/media/thumbs/walking_lunge.jpg',
     number: 27,
     name: 'Walking Lunge',
     part: BodyPart.legs,
@@ -386,8 +329,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dumbbell_romanian_deadlift',
     nameKo: '덤벨 루마니안 데드리프트',
-    video: 'assets/media/videos/dumbbell_romanian_deadlift.mp4',
-    thumb: 'assets/media/thumbs/dumbbell_romanian_deadlift.jpg',
     number: 28,
     name: 'Romanian Deadlift',
     part: BodyPart.legs,
@@ -400,8 +341,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'leg_press',
     nameKo: '레그 프레스',
-    video: 'assets/media/videos/leg_press.mp4',
-    thumb: 'assets/media/thumbs/leg_press.jpg',
     number: 29,
     name: 'Leg Press',
     part: BodyPart.legs,
@@ -412,8 +351,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'leg_curl',
     nameKo: '레그 컬',
-    video: 'assets/media/videos/leg_curl.mp4',
-    thumb: 'assets/media/thumbs/leg_curl.jpg',
     number: 30,
     name: 'Leg Curl',
     part: BodyPart.legs,
@@ -423,8 +360,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'calf_raise',
     nameKo: '카프 레이즈',
-    video: 'assets/media/videos/calf_raise.mp4',
-    thumb: 'assets/media/thumbs/calf_raise.jpg',
     number: 31,
     name: 'Calf Raise',
     part: BodyPart.legs,
@@ -437,8 +372,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'plank',
     nameKo: '플랭크',
-    video: 'assets/media/videos/plank.mp4',
-    thumb: 'assets/media/thumbs/plank.jpg',
     number: 32,
     name: 'Plank',
     part: BodyPart.core,
@@ -450,8 +383,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'dead_bug',
     nameKo: '데드 벅',
-    video: 'assets/media/videos/dead_bug.mp4',
-    thumb: 'assets/media/thumbs/dead_bug.jpg',
     number: 33,
     name: 'Dead Bug',
     part: BodyPart.core,
@@ -463,8 +394,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'crunch',
     nameKo: '크런치',
-    video: 'assets/media/videos/crunch.mp4',
-    thumb: 'assets/media/thumbs/crunch.jpg',
     number: 34,
     name: 'Crunch',
     part: BodyPart.core,
@@ -476,8 +405,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'russian_twist',
     nameKo: '러시안 트위스트',
-    video: 'assets/media/videos/russian_twist.mp4',
-    thumb: 'assets/media/thumbs/russian_twist.jpg',
     number: 35,
     name: 'Russian Twist',
     part: BodyPart.core,
@@ -489,8 +416,6 @@ const List<Exercise> kSampleExercises = [
   Exercise(
     id: 'hanging_leg_raise',
     nameKo: '행잉 레그 레이즈',
-    video: 'assets/media/videos/hanging_leg_raise.mp4',
-    thumb: 'assets/media/thumbs/hanging_leg_raise.jpg',
     number: 36,
     name: 'Hanging Leg Raise',
     part: BodyPart.core,

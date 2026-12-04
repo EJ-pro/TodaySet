@@ -55,7 +55,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       var weightValue = FontWeight.w400;
       if (done) {
         deco = const BoxDecoration(
-          color: AppColors.accent,
+          gradient: AppColors.fillGradient,
           shape: BoxShape.circle,
         );
         color = AppColors.onAccent;
@@ -68,17 +68,44 @@ class _HistoryScreenState extends State<HistoryScreen> {
         color = AppColors.accent;
         weightValue = FontWeight.w700;
       }
+      final date = DateTime(_month.year, _month.month, day);
+      final cell = Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: deco,
+        child: Text(
+          '$day',
+          style: AppText.inter(13, weight: weightValue, color: color),
+        ),
+      );
+      if (isFuture) return SizedBox(height: 38, child: Center(child: cell));
+      // A day with a workout opens it; an empty day logs one on that date
+      // (missed logging yesterday's workout, say).
       return SizedBox(
         height: 38,
         child: Center(
-          child: Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: deco,
-            child: Text(
-              '$day',
-              style: AppText.inter(13, weight: weightValue, color: color),
+          child: Semantics(
+            button: true,
+            label: done ? s.longDate(date) : '${s.longDate(date)}, ${s.logWorkout}',
+            excludeSemantics: true,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () {
+                if (done) {
+                  final session = inMonth.firstWhere(
+                    (x) => x.startedAt.day == day,
+                  );
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SessionScreen(session: session),
+                    ),
+                  );
+                } else {
+                  startLoggedWorkout(context, day: date);
+                }
+              },
+              child: cell,
             ),
           ),
         ),

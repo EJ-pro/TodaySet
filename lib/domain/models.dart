@@ -101,15 +101,17 @@ class Exercise {
     this.reps = '8-12',
     this.logType = LogType.weightReps,
     this.nameKo = '',
+    this.images = const [],
     this.video,
-    this.thumb,
     this.steps = const [],
     this.stepsKo = const [],
+    this.tips = const [],
+    this.tipsKo = const [],
     this.number = 0,
     this.drawable = true,
   });
 
-  /// Catalog ID: lowercase with underscores, e.g. `push_up`.
+  /// Catalog ID, e.g. `push-up` (RepDB ids; samples in tests use `push_up`).
   final String id;
   final String name;
   final BodyPart part;
@@ -128,21 +130,28 @@ class Exercise {
   /// Korean display name from the catalog.
   final String nameKo;
 
-  /// Asset path of the demo video (mp4), or null when not ready yet.
+  /// Illustration asset paths: start and end of the movement, or a single
+  /// image for holds and stretches. Empty when there is none.
+  final List<String> images;
+
+  /// Still image for lists and cards.
+  String? get thumb => images.isEmpty ? null : images.first;
+
+  /// Looping video asset (Gym visual), when there is one. Its stills are
+  /// then in [images] (transparent, shown on a dark background).
   final String? video;
 
-  /// Asset path of a still frame for lists and cards.
-  final String? thumb;
-
-  /// How-to steps. Empty until the catalog fills them.
+  /// How-to steps and form tips (English from the catalog; Korean when added).
   final List<String> steps;
   final List<String> stepsKo;
+  final List<String> tips;
+  final List<String> tipsKo;
 
   /// Card number in the collection.
   final int number;
 
-  /// False for clips that are not classified well enough to draw
-  /// (stretching, cardio, unknown equipment or pattern).
+  /// False for exercises kept out of draws (stretching, cardio, Olympic
+  /// lifts, skill holds, yoga poses). They can still be logged by hand.
   final bool drawable;
 }
 

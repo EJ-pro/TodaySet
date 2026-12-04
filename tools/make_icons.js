@@ -1,5 +1,5 @@
 // Draws the TodaySet app icon and splash images into assets/branding/.
-// Design: "today's page" — a lime calendar page with a dumbbell.
+// Design: "today's page" — a coral calendar page with a dumbbell.
 // Run from the repo root: node tools/make_icons.js   (needs Playwright + Chromium)
 // Then: dart run flutter_launcher_icons && dart run flutter_native_splash:create
 const { chromium } = require('playwright');
@@ -7,7 +7,7 @@ const path = require('path');
 const fs = require('fs');
 const OUT = process.argv[2] || path.join('assets', 'branding');
 const FONT = process.argv[3] || path.join('assets', 'fonts', 'SpaceGrotesk-Variable.ttf');
-const BG = '#0E0F12', LIME = '#D4FF3A', LIME_DARK = '#7E9A16', WHITE = '#F3F4F6';
+const BG = '#0B0B0F', CORAL_A = '#FF3B6B', CORAL_B = '#FF7A4D', CORAL_DARK = '#B8143C', CORAL_TEXT = '#FF6B81', WHITE = '#F3F4F6';
 
 const dumbbell = (x, y, w, col, rot = 0) => {
   const u = w / 10;
@@ -23,8 +23,11 @@ const dumbbell = (x, y, w, col, rot = 0) => {
 // The mark on a 1024 grid (spans x 202–822, y 176–836).
 const HEADER = 'M 202 366 A 120 120 0 0 1 322 246 H 702 A 120 120 0 0 1 822 366 V 406 H 202 Z';
 const mark = () => `
-  <rect x="202" y="246" width="620" height="590" rx="120" fill="${LIME}"/>
-  <path d="${HEADER}" fill="${LIME_DARK}"/>
+  <defs><linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${CORAL_A}"/><stop offset="1" stop-color="${CORAL_B}"/>
+  </linearGradient></defs>
+  <rect x="202" y="246" width="620" height="590" rx="120" fill="url(#page)"/>
+  <path d="${HEADER}" fill="${CORAL_DARK}"/>
   <rect x="336" y="176" width="64" height="150" rx="32" fill="${WHITE}" stroke="${BG}" stroke-width="24"/>
   <rect x="624" y="176" width="64" height="150" rx="32" fill="${WHITE}" stroke="${BG}" stroke-width="24"/>
   ${dumbbell(512, 620, 440, BG, -30)}`;
@@ -60,7 +63,7 @@ const wordmark = `<html><head><style>
   @font-face { font-family: G; src: url(${font}); font-weight: 300 700; }
   body { margin: 0; width: 800px; height: 320px; display: flex; align-items: center; justify-content: center; background: transparent; }
   span { font: 700 118px G; font-variation-settings: 'wght' 700; letter-spacing: -4px; }
-</style></head><body><span><span style="color:${WHITE}">Today</span><span style="color:${LIME}">Set</span></span></body></html>`;
+</style></head><body><span><span style="color:${WHITE}">Today</span><span style="color:${CORAL_TEXT}">Set</span></span></body></html>`;
 
 (async () => {
   const browser = await chromium.launch();

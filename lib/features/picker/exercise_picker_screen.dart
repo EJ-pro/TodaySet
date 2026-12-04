@@ -21,7 +21,9 @@ enum PickerMode {
 }
 
 /// Opens the picker and starts a logged (not drawn) workout with the picks.
-Future<void> startLoggedWorkout(BuildContext context) async {
+/// [day] logs it on a past date (e.g. from the History calendar); it can
+/// still be changed on the workout screen.
+Future<void> startLoggedWorkout(BuildContext context, {DateTime? day}) async {
   final picked = await Navigator.of(context).push<List<Exercise>>(
     MaterialPageRoute(
       fullscreenDialog: true,
@@ -32,7 +34,11 @@ Future<void> startLoggedWorkout(BuildContext context) async {
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => WorkoutScreen(plan: picked, source: WorkoutSource.manual),
+      builder: (_) => WorkoutScreen(
+        plan: picked,
+        source: WorkoutSource.manual,
+        day: day,
+      ),
     ),
   );
 }
@@ -67,6 +73,23 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   void dispose() {
     _query.dispose();
     super.dispose();
+  }
+
+  /// Closing with picks made throws them away, so ask first.
+  Future<void> _close() async {
+    final navigator = Navigator.of(context);
+    if (_picked.isNotEmpty) {
+      final s = S.of(context);
+      final ok = await confirmAction(
+        context,
+        title: s.discardPicksTitle,
+        body: s.discardPicksBody(_picked.length),
+        confirm: s.leave,
+        cancel: s.stay,
+      );
+      if (!ok || !mounted) return;
+    }
+    navigator.pop();
   }
 
   void _tap(Exercise e) {
@@ -133,7 +156,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       style: AppText.inter(
                         13,
                         weight: selected ? FontWeight.w700 : FontWeight.w400,
-                        color: selected ? AppColors.onAccent : AppColors.text,
+                        color: selected ? AppColors.ink : AppColors.text,
                       ),
                     ),
                   ),
@@ -145,7 +168,12 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       );
     }
 
-    return Scaffold(
+    return PopScope(
+      canPop: _picked.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,7 +184,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 children: [
                   IconButton(
                     tooltip: s.close,
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: _close,
                     icon: const Icon(Icons.close),
                   ),
                   Expanded(
@@ -279,6 +307,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -369,7 +398,7 @@ class _PickRow extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: picked ? AppColors.accent : Colors.transparent,
+                      color: picked ? AppColors.accentFill : Colors.transparent,
                       border: picked
                           ? null
                           : Border.all(color: AppColors.lineStrong, width: 1.5),

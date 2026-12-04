@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -43,7 +45,7 @@ class Panel extends StatelessWidget {
   }
 }
 
-/// Lime filled button.
+/// Coral gradient button with a soft glow.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -64,36 +66,45 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
     final fg = enabled ? AppColors.onAccent : AppColors.textDim;
+    final radius = BorderRadius.circular(18);
     return SizedBox(
       height: height,
-      child: Material(
-        color: enabled ? AppColors.accent : AppColors.surface2,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 22, color: fg),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (textStyle ??
-                                  AppText.inter(16, weight: FontWeight.w700))
-                              .copyWith(color: fg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: enabled ? AppColors.fillGradient : null,
+          color: enabled ? null : AppColors.surface2,
+          borderRadius: radius,
+          boxShadow: enabled ? AppColors.glow : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 22, color: fg),
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            (textStyle ??
+                                    AppText.inter(16, weight: FontWeight.w700))
+                                .copyWith(color: fg),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -187,7 +198,7 @@ class SquareIconButton extends StatelessWidget {
         width: 44,
         height: 44,
         child: Material(
-          color: filled ? AppColors.accent : AppColors.surface2,
+          color: filled ? AppColors.accentFill : AppColors.surface2,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: filled
@@ -286,28 +297,45 @@ class ExerciseMedia extends StatelessWidget {
       ),
     );
     final thumb = exercise.thumb;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: thumb == null
-          ? placeholder
-          : Image.asset(
-              thumb,
-              width: width,
-              height: height,
-              cacheWidth: width == null
-                  ? null
-                  : (width! * MediaQuery.devicePixelRatioOf(context)).round(),
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stack) => placeholder,
-            ),
+    if (thumb == null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: placeholder,
+      );
+    }
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    // Decode at the size shown, not the full image. `width` may be
+    // double.infinity (fill the cell), so take the laid-out width then.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = width != null && width!.isFinite ? width! : box.maxWidth;
+        final image = Image.asset(
+          thumb,
+          width: width,
+          height: height,
+          cacheWidth: w.isFinite && w > 0 ? (w * dpr).round() : null,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stack) => placeholder,
+        );
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          // Gym visual stills are transparent: give them their dark frame.
+          child: exercise.video == null
+              ? image
+              : ColoredBox(color: ExerciseFigure.videoBackground, child: image),
+        );
+      },
     );
   }
 }
 
-/// Looping, muted demo video. Falls back to the still frame when the
-/// video is missing or cannot play (e.g. in widget tests).
-class ExerciseVideo extends StatefulWidget {
-  const ExerciseVideo({
+/// Exercise illustration.
+/// - With a video (Gym visual): plays it muted on a loop.
+/// - Otherwise, with a start and an end image (RepDB): switches between them.
+/// - One image, or "reduce motion" on: shows it still.
+/// RepDB and Gym visual are credited in Me.
+class ExerciseFigure extends StatefulWidget {
+  const ExerciseFigure({
     super.key,
     required this.exercise,
     this.height = 196,
@@ -318,86 +346,158 @@ class ExerciseVideo extends StatefulWidget {
   final double height;
   final double radius;
 
+  /// Background of the RepDB flat illustrations, so the frame around a
+  /// square image blends in.
+  static const Color background = Color(0xFFD9EFFC);
+
+  /// Background baked into the Gym visual videos (tools/build_gymvisual.py),
+  /// and behind their transparent stills.
+  static const Color videoBackground = Color(0xFF22222A);
+
+  /// Background for this exercise's media.
+  static Color backgroundFor(Exercise e) =>
+      e.video != null ? videoBackground : background;
+
+  /// Time on each image.
+  static const Duration hold = Duration(milliseconds: 1100);
+
   @override
-  State<ExerciseVideo> createState() => _ExerciseVideoState();
+  State<ExerciseFigure> createState() => _ExerciseFigureState();
 }
 
-class _ExerciseVideoState extends State<ExerciseVideo> {
-  VideoPlayerController? _controller;
-  bool _ready = false;
+class _ExerciseFigureState extends State<ExerciseFigure> {
+  Timer? _timer;
+  int _frame = 0;
+  VideoPlayerController? _video;
+  bool _videoReady = false;
 
   @override
-  void initState() {
-    super.initState();
-    _open();
-  }
-
-  @override
-  void didUpdateWidget(ExerciseVideo oldWidget) {
+  void didUpdateWidget(ExerciseFigure oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.exercise.id != widget.exercise.id) {
-      _close();
-      _open();
+      _frame = 0;
+      _start();
     }
   }
 
   @override
-  void dispose() {
-    _close();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _start();
   }
 
-  void _open() {
+  bool get _still => MediaQuery.maybeDisableAnimationsOf(context) == true;
+
+  void _start() {
+    _timer?.cancel();
+    _timer = null;
     final path = widget.exercise.video;
-    _ready = false;
-    if (path == null) return;
-    final controller = VideoPlayerController.asset(path);
-    _controller = controller;
-    controller
-        .initialize()
-        .then((_) {
-          if (!mounted || _controller != controller) return;
-          controller
-            ..setLooping(true)
-            ..setVolume(0)
-            ..play();
-          setState(() => _ready = true);
-        })
-        .catchError((Object _) {
-          // No player available: keep showing the still frame.
-        });
+    if (path != null && !_still) {
+      if (_video?.dataSource != path) _openVideo(path);
+      return;
+    }
+    _closeVideo();
+    if (widget.exercise.images.length < 2 || _still) return;
+    _timer = Timer.periodic(ExerciseFigure.hold, (_) {
+      if (mounted) {
+        setState(() => _frame = (_frame + 1) % widget.exercise.images.length);
+      }
+    });
   }
 
-  void _close() {
-    _controller?.dispose();
-    _controller = null;
+  Future<void> _openVideo(String path) async {
+    _closeVideo();
+    final controller = VideoPlayerController.asset(
+      path,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _video = controller;
+    try {
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      if (!mounted || _video != controller) return;
+      await controller.play();
+      if (mounted && _video == controller) setState(() => _videoReady = true);
+    } catch (_) {
+      // No video support (tests, odd devices): the stills stay up.
+      if (_video == controller) {
+        _video = null;
+        _videoReady = false;
+      }
+      controller.dispose();
+    }
+  }
+
+  void _closeVideo() {
+    final old = _video;
+    _video = null;
+    _videoReady = false;
+    old?.dispose();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _closeVideo();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = _controller;
+    final e = widget.exercise;
+    final images = e.images;
+    final placeholder = Center(
+      child: Icon(
+        Icons.fitness_center,
+        size: 28,
+        color: AppColors.textDim.withValues(alpha: 0.6),
+      ),
+    );
+    final cache = (widget.height * MediaQuery.devicePixelRatioOf(context)).round();
+    final video = _video;
+    final Widget content;
+    if (video != null && _videoReady) {
+      content = Center(
+        child: AspectRatio(
+          aspectRatio: video.value.aspectRatio,
+          child: VideoPlayer(video),
+        ),
+      );
+    } else if (images.isEmpty) {
+      content = placeholder;
+    } else {
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          // All frames stay decoded; only the opacity changes, so
+          // switching never flickers.
+          for (var i = 0; i < images.length; i++)
+            AnimatedOpacity(
+              opacity: i == _frame ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: Padding(
+                padding: EdgeInsets.all(e.video != null ? 12 : 0),
+                child: Image.asset(
+                  images[i],
+                  fit: BoxFit.contain,
+                  cacheHeight: cache,
+                  gaplessPlayback: true,
+                  errorBuilder: (context, error, stack) => placeholder,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
       child: SizedBox(
         width: double.infinity,
         height: widget.height,
         child: ColoredBox(
-          color: const Color(0xFF2A2A2A),
-          child: _ready && controller != null
-              ? FittedBox(
-                  fit: BoxFit.contain,
-                  child: SizedBox(
-                    width: controller.value.size.width,
-                    height: controller.value.size.height,
-                    child: VideoPlayer(controller),
-                  ),
-                )
-              : ExerciseMedia(
-                  exercise: widget.exercise,
-                  height: widget.height,
-                  width: double.infinity,
-                  radius: 0,
-                ),
+          color: ExerciseFigure.backgroundFor(e),
+          child: content,
         ),
       ),
     );
@@ -433,8 +533,51 @@ Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) {
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       side: BorderSide(color: AppColors.line),
     ),
-    builder: builder,
+    // Keep sheet content above the system navigation bar (3-button nav).
+    builder: (context) => SafeArea(top: false, child: builder(context)),
   );
+}
+
+/// Asks before a step that loses work or cannot be undone.
+/// Returns true only when the person taps [confirm].
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  String? body,
+  required String confirm,
+  required String cancel,
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: Text(title, style: AppText.grotesk(20)),
+      content: body == null
+          ? null
+          : Text(body, style: AppText.inter(15, color: AppColors.textSoft)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(
+            cancel,
+            style: AppText.inter(15, color: AppColors.textSoft),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(
+            confirm,
+            style: AppText.inter(
+              15,
+              weight: FontWeight.w700,
+              color: AppColors.accent,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
 }
 
 void showToast(BuildContext context, String message) {

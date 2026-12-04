@@ -104,6 +104,20 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {settingKey};
 }
 
+/// Body-weight log, one row per entry. Added in schema 3.
+@DataClassName('BodyWeightRow')
+@TableIndex(name: 'idx_body_weights_measured_at', columns: {#measuredAt})
+class BodyWeights extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get measuredAt => dateTime()();
+  RealColumn get weightKg => real()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     WorkoutSessions,
@@ -111,6 +125,7 @@ class AppSettings extends Table {
     SetLogs,
     HiddenExercises,
     AppSettings,
+    BodyWeights,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -120,9 +135,9 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'todayset'));
 
   /// Bump this and add a step in [migration] whenever a table changes.
-  /// 1: first version. 2: workout_sessions.source.
+  /// 1: first version. 2: workout_sessions.source. 3: body_weights.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +146,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         // Existing sessions were all drawn: the column default covers them.
         await m.addColumn(workoutSessions, workoutSessions.source);
+      }
+      if (from < 3) {
+        await m.createTable(bodyWeights);
+        await m.createIndex(idxBodyWeightsMeasuredAt);
       }
     },
     beforeOpen: (details) async {

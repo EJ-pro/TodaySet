@@ -33,6 +33,28 @@ class _ResultScreenState extends State<ResultScreen> {
 
   List<Exercise> _current = [];
 
+  /// A respin was spent here: leaving would throw that away, so ask first.
+  bool _respun = false;
+
+  bool get _askBeforeLeaving =>
+      !_spinning && _current.isNotEmpty && (_respun || _locked.isNotEmpty);
+
+  Future<void> _leave() async {
+    final navigator = Navigator.of(context);
+    if (_askBeforeLeaving) {
+      final s = S.of(context);
+      final ok = await confirmAction(
+        context,
+        title: s.leaveResultTitle,
+        body: s.leaveResultBody,
+        confirm: s.leave,
+        cancel: s.stay,
+      );
+      if (!ok || !mounted) return;
+    }
+    navigator.pop();
+  }
+
   /// While rolling: for each slot, the exercises shown above, in and below the window.
   List<List<Exercise>>? _rolling;
   Timer? _timer;
@@ -68,6 +90,7 @@ class _ResultScreenState extends State<ResultScreen> {
         if (!mounted || state.respinsLeft <= 0) return;
       }
       state.useRespin();
+      _respun = true;
     }
     final locked = _current.where((e) => _locked.contains(e.id)).toList();
     _roll(state.draw(_random, locked: locked));
@@ -77,7 +100,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final state = AppScope.read(context);
     final pool = state.engine.eligible(
       state.settings,
-      excluded: state.excluded,
+      excluded: state.drawExcluded,
     );
     if (result.isEmpty || pool.isEmpty) {
       setState(() => _current = result);
@@ -152,7 +175,12 @@ class _ResultScreenState extends State<ResultScreen> {
         ? s.restingNote(resting)
         : null;
 
-    return Scaffold(
+    return PopScope(
+      canPop: !_askBeforeLeaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,7 +191,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 children: [
                   IconButton(
                     tooltip: s.back,
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: _leave,
                     icon: const Icon(Icons.arrow_back),
                   ),
                   Expanded(
@@ -312,6 +340,7 @@ class _ResultScreenState extends State<ResultScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -379,9 +408,12 @@ class _RollingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.all(12),
+      // Same height as a result card (60px image + padding). The names are
+      // clipped to that box rather than overflowing it: Korean fallback
+      // fonts and larger system text are taller than Inter.
       child: SizedBox(
-        height: 68,
+        height: 60,
         child: Row(
           children: [
             Container(
@@ -395,29 +427,47 @@ class _RollingCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: ClipRect(
+                child: OverflowBox(
+                  maxHeight: double.infinity,
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     names.elementAt(0),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.inter(13, color: AppColors.textDim),
+                    style: AppText.inter(
+                      13,
+                      color: AppColors.textDim,
+                      height: 1.25,
+                    ),
                   ),
                   Text(
                     names.elementAt(1),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.inter(16, weight: FontWeight.w600),
+                    style: AppText.inter(
+                      16,
+                      weight: FontWeight.w600,
+                      height: 1.3,
+                    ),
                   ),
                   Text(
                     names.elementAt(2),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.inter(13, color: AppColors.textDim),
+                    style: AppText.inter(
+                      13,
+                      color: AppColors.textDim,
+                      height: 1.25,
+                    ),
                   ),
                 ],
+              ),
+                ),
               ),
             ),
           ],

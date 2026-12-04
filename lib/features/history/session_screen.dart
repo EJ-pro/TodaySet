@@ -92,7 +92,7 @@ class SessionScreen extends StatelessWidget {
                                 ))
                                   Tag(
                                     s.best,
-                                    background: AppColors.accent,
+                                    background: AppColors.accentFill,
                                     color: AppColors.onAccent,
                                   ),
                               ],

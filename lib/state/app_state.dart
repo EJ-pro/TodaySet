@@ -5,8 +5,22 @@ import 'package:flutter/widgets.dart';
 import '../data/repository.dart';
 import '../domain/draw_engine.dart';
 import '../domain/ids.dart';
+import '../domain/injury.dart';
 import '../domain/models.dart';
 import '../l10n/strings.dart';
+
+/// One body-weight entry (kilograms).
+class WeightEntry {
+  const WeightEntry({
+    required this.id,
+    required this.measuredAt,
+    required this.kg,
+  });
+
+  final String id;
+  final DateTime measuredAt;
+  final double kg;
+}
 
 /// Result of finishing a workout, shown on the Done screen.
 class SessionResult {
@@ -60,6 +74,15 @@ class AppState extends ChangeNotifier {
   final Map<BodyPart, DateTime> _lastTrained = {};
   int _respinsUsed = 0;
   int _bonusRespins = 0;
+
+  // Profile (all optional) and injuries.
+  double? _heightCm;
+  int? _birthYear;
+  Sex? _sex;
+  final Set<InjuryArea> _injuries = {};
+  String _injuryNote = '';
+  final List<WeightEntry> _weights = [];
+  Set<String>? _blockedCache;
   DateTime _usageDay = _today();
 
   static DateTime _today() {
@@ -96,6 +119,44 @@ class AppState extends ChangeNotifier {
   Set<String> get excluded => Set.unmodifiable(_excluded);
   Map<BodyPart, DateTime> get lastTrained => Map.unmodifiable(_lastTrained);
   Set<String> get collected => Set.unmodifiable(_collected);
+
+  double? get heightCm => _heightCm;
+  int? get birthYear => _birthYear;
+  Sex? get sex => _sex;
+  Set<InjuryArea> get injuries => Set.unmodifiable(_injuries);
+  String get injuryNote => _injuryNote;
+
+  /// Picked areas plus areas found in the free-text note.
+  Set<InjuryArea> get activeInjuries => {
+    ..._injuries,
+    ...areasInText(_injuryNote),
+  };
+
+  /// Body-weight log, oldest first.
+  List<WeightEntry> get weights => List.unmodifiable(_weights);
+
+  /// Latest logged weight in kilograms.
+  double? get currentWeightKg => _weights.isEmpty ? null : _weights.last.kg;
+
+  /// Exercise ids that load an injured area.
+  Set<String> get injuryBlocked {
+    return _blockedCache ??= () {
+      final injured = activeInjuries;
+      if (injured.isEmpty) return <String>{};
+      return {
+        for (final e in engine.exercises)
+          if (injuryConflicts(e, injured).isNotEmpty) e.id,
+      };
+    }();
+  }
+
+  /// What draws, swaps and tips leave out: hidden exercises plus
+  /// exercises that clash with an injury.
+  Set<String> get drawExcluded => {..._excluded, ...injuryBlocked};
+
+  /// Injured areas this exercise loads (empty when it's fine).
+  Set<InjuryArea> injuryConflictsFor(Exercise e) =>
+      injuryConflicts(e, activeInjuries);
 
   /// Kilograms → the user's unit, for showing.
   double toDisplayWeight(double kg) =>
@@ -197,7 +258,7 @@ class AppState extends ChangeNotifier {
       random: random,
       locked: locked,
       lastTrained: _lastTrained,
-      excluded: _excluded,
+      excluded: drawExcluded,
     );
   }
 
@@ -207,11 +268,12 @@ class AppState extends ChangeNotifier {
     return engine.draw(
       _settings.copyWith(parts: {}, count: 4),
       random: Random(seed),
+      excluded: drawExcluded,
     );
   }
 
   int get availableCount =>
-      engine.eligible(_settings, excluded: _excluded).length;
+      engine.eligible(_settings, excluded: drawExcluded).length;
 
   // ---- write ----
   void acceptHealthNotice() {
@@ -223,11 +285,80 @@ class AppState extends ChangeNotifier {
     EquipmentAccess? access,
     Level? level,
     WeightUnit? unit,
+    double? weightKg,
+    double? heightCm,
+    int? birthYear,
+    Sex? sex,
+    Set<InjuryArea>? injuries,
+    String? injuryNote,
   }) {
     _settings = _settings.copyWith(access: access, level: level);
     if (unit != null) _unit = unit;
+    if (heightCm != null) _heightCm = heightCm;
+    if (birthYear != null) _birthYear = birthYear;
+    if (sex != null) _sex = sex;
+    if (injuries != null) {
+      _injuries
+        ..clear()
+        ..addAll(injuries);
+    }
+    if (injuryNote != null) _injuryNote = injuryNote.trim();
+    _blockedCache = null;
     _onboarded = true;
+    if (weightKg != null) logWeight(weightKg);
     _changedSettings();
+  }
+
+  /// Height, birth year and sex. Pass null to clear a field.
+  void setProfile({double? heightCm, int? birthYear, Sex? sex}) {
+    _heightCm = heightCm;
+    _birthYear = birthYear;
+    _sex = sex;
+    _changedSettings();
+  }
+
+  void setInjuries(Set<InjuryArea> areas, String note) {
+    _injuries
+      ..clear()
+      ..addAll(areas);
+    _injuryNote = note.trim();
+    _blockedCache = null;
+    _changedSettings();
+  }
+
+  /// Logs a body weight (kilograms). One entry per day: logging again on the
+  /// same day replaces that day's entry.
+  void logWeight(double kg, {DateTime? at}) {
+    final when = at ?? DateTime.now();
+    final day = DateTime(when.year, when.month, when.day);
+    final i = _weights.indexWhere(
+      (w) => DateTime(w.measuredAt.year, w.measuredAt.month, w.measuredAt.day) == day,
+    );
+    final entry = WeightEntry(
+      id: i >= 0 ? _weights[i].id : newId(),
+      measuredAt: when,
+      kg: kg,
+    );
+    if (i >= 0) {
+      _weights[i] = entry;
+    } else {
+      _weights.add(entry);
+      _weights.sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+    }
+    notifyListeners();
+    _write(
+      (r) => r.saveWeight(
+        StoredWeight(id: entry.id, measuredAt: entry.measuredAt, weightKg: kg),
+      ),
+    );
+  }
+
+  void deleteWeight(String id) {
+    final before = _weights.length;
+    _weights.removeWhere((w) => w.id == id);
+    if (_weights.length == before) return;
+    notifyListeners();
+    _write((r) => r.deleteWeight(id));
   }
 
   void updateSettings(DrawSettings settings) {
@@ -309,10 +440,19 @@ class AppState extends ChangeNotifier {
 
     final newCards = <Exercise>[];
     if (kept.isNotEmpty) {
-      _sessions.add(session);
-      final now = DateTime.now();
+      // Keep oldest-first order: a logged past day goes in its place.
+      var at = _sessions.length;
+      while (at > 0 && _sessions[at - 1].startedAt.isAfter(startedAt)) {
+        at--;
+      }
+      _sessions.insert(at, session);
+      // Recovery counts from when it ended; a past day only moves it forward.
+      final ended = startedAt.add(duration);
       for (final l in kept) {
-        _lastTrained[l.exercise.part] = now;
+        final prev = _lastTrained[l.exercise.part];
+        if (prev == null || ended.isAfter(prev)) {
+          _lastTrained[l.exercise.part] = ended;
+        }
         if (_collected.add(l.exercise.id)) newCards.add(l.exercise);
       }
       notifyListeners();
@@ -361,6 +501,11 @@ class AppState extends ChangeNotifier {
   static const _kUsageDay = 'usageDay';
   static const _kRespinsUsed = 'respinsUsed';
   static const _kBonusRespins = 'bonusRespins';
+  static const _kHeight = 'heightCm';
+  static const _kBirthYear = 'birthYear';
+  static const _kSex = 'sex';
+  static const _kInjuries = 'injuries';
+  static const _kInjuryNote = 'injuryNote';
 
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -379,6 +524,11 @@ class AppState extends ChangeNotifier {
     _kUsageDay: _day(_usageDay),
     _kRespinsUsed: '$_respinsUsed',
     _kBonusRespins: '$_bonusRespins',
+    _kHeight: _heightCm?.toString() ?? '',
+    _kBirthYear: _birthYear?.toString() ?? '',
+    _kSex: _sex?.name ?? '',
+    _kInjuries: [for (final a in _injuries) a.name].join(','),
+    _kInjuryNote: _injuryNote,
   };
 
   static StoredSession _toStored(WorkoutSession s) => StoredSession(
@@ -443,6 +593,24 @@ class AppState extends ChangeNotifier {
     _respinsUsed = number(m[_kRespinsUsed], 0);
     _bonusRespins = number(m[_kBonusRespins], 0);
     _rollDay();
+
+    _heightCm = double.tryParse(m[_kHeight] ?? '');
+    _birthYear = int.tryParse(m[_kBirthYear] ?? '');
+    _sex = Sex.values.asNameMap()[m[_kSex] ?? ''];
+    _injuries.clear();
+    for (final name in (m[_kInjuries] ?? '').split(',')) {
+      final area = InjuryArea.values.asNameMap()[name];
+      if (area != null) _injuries.add(area);
+    }
+    _injuryNote = m[_kInjuryNote] ?? '';
+    _blockedCache = null;
+    _weights
+      ..clear()
+      ..addAll([
+        for (final w in data.weights)
+          WeightEntry(id: w.id, measuredAt: w.measuredAt, kg: w.weightKg),
+      ])
+      ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
 
     _excluded
       ..clear()

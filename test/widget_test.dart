@@ -30,6 +30,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("What's today's set?"), findsOneWidget);
 
+    // The center tab button opens the Spin sheet.
+    await tester.tap(find.byTooltip('Spin a workout'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(PrimaryButton, 'Spin'));
     await tester.pumpAndSettle();
     // Let the slot roll finish.
@@ -51,9 +54,18 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('lb'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('About you'), findsOneWidget);
+    await tester.tap(find.text('Skip for now'));
+    await tester.pumpAndSettle();
+    expect(find.text('Any injuries?'), findsOneWidget);
+    await tester.tap(find.text('Knee'));
     await tester.tap(find.text('Start spinning'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byTooltip('Spin a workout'));
+    await tester.pumpAndSettle();
     expect(find.text('Bodyweight · Beginner'), findsOneWidget);
   });
 
@@ -71,6 +83,8 @@ void main() {
     await tester.tap(find.text('건너뛰기'));
     await tester.pumpAndSettle();
     expect(find.text('오늘은 뭐 할까요?'), findsOneWidget);
+    await tester.tap(find.byTooltip('운동 뽑기'));
+    await tester.pumpAndSettle();
     expect(find.text('헬스장 · 초급'), findsOneWidget);
   });
 
@@ -90,7 +104,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     await tester.pumpWidget(const TodaySetApp());
     await tester.pump();
-    expect(find.text('오늘 할 운동, 돌려서 정해요.'), findsOneWidget);
+    expect(find.text('오늘 할 운동, 뽑아서 정해요.'), findsOneWidget);
     await tester.pump(IntroScreen.hold);
     await tester.pumpAndSettle();
     expect(find.text('시작하기 전에'), findsOneWidget);

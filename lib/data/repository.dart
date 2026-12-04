@@ -39,12 +39,26 @@ class StoredSession {
   final List<StoredLog> logs;
 }
 
+/// One body-weight entry, in kilograms.
+class StoredWeight {
+  const StoredWeight({
+    required this.id,
+    required this.measuredAt,
+    required this.weightKg,
+  });
+
+  final String id;
+  final DateTime measuredAt;
+  final double weightKg;
+}
+
 /// Everything loaded at startup.
 class StoredData {
   const StoredData({
     this.settings = const {},
     this.hidden = const {},
     this.sessions = const [],
+    this.weights = const [],
   });
 
   final Map<String, String> settings;
@@ -52,6 +66,9 @@ class StoredData {
 
   /// Oldest first.
   final List<StoredSession> sessions;
+
+  /// Oldest first.
+  final List<StoredWeight> weights;
 }
 
 /// Where app data lives. The app talks only to this, so the storage
@@ -67,6 +84,12 @@ abstract class AppRepository {
   /// Inserts or replaces a whole session with its exercises and sets.
   Future<void> saveSession(StoredSession session);
 
+  /// Inserts or replaces a body-weight entry.
+  Future<void> saveWeight(StoredWeight weight);
+
+  /// Marks a body-weight entry deleted.
+  Future<void> deleteWeight(String id);
+
   Future<void> close();
 }
 
@@ -75,16 +98,20 @@ class MemoryRepository implements AppRepository {
   final Map<String, String> settings = {};
   final Set<String> hidden = {};
   final Map<String, StoredSession> sessions = {};
+  final Map<String, StoredWeight> weights = {};
   int writes = 0;
 
   @override
   Future<StoredData> load() async {
     final list = sessions.values.toList()
       ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+    final weightList = weights.values.toList()
+      ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
     return StoredData(
       settings: Map.of(settings),
       hidden: Set.of(hidden),
       sessions: list,
+      weights: weightList,
     );
   }
 
@@ -104,6 +131,18 @@ class MemoryRepository implements AppRepository {
   Future<void> saveSession(StoredSession session) async {
     writes++;
     sessions[session.id] = session;
+  }
+
+  @override
+  Future<void> saveWeight(StoredWeight weight) async {
+    writes++;
+    weights[weight.id] = weight;
+  }
+
+  @override
+  Future<void> deleteWeight(String id) async {
+    writes++;
+    weights.remove(id);
   }
 
   @override

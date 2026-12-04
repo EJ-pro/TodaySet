@@ -32,6 +32,11 @@ class DriftRepository implements AppRepository {
               ..where((t) => t.deletedAt.isNull())
               ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
             .get();
+    final weightRows =
+        await (db.select(db.bodyWeights)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.measuredAt)]))
+            .get();
 
     final setsByLog = <String, List<StoredSet>>{};
     for (final r in setRows) {
@@ -70,6 +75,14 @@ class DriftRepository implements AppRepository {
             duration: Duration(seconds: r.durationSeconds),
             source: r.source,
             logs: logsBySession[r.id] ?? const [],
+          ),
+      ],
+      weights: [
+        for (final r in weightRows)
+          StoredWeight(
+            id: r.id,
+            measuredAt: r.measuredAt.toLocal(),
+            weightKg: r.weightKg,
           ),
       ],
     );
@@ -151,6 +164,28 @@ class DriftRepository implements AppRepository {
         }
       }
     });
+  }
+
+  @override
+  Future<void> saveWeight(StoredWeight weight) async {
+    await db
+        .into(db.bodyWeights)
+        .insertOnConflictUpdate(
+          BodyWeightsCompanion.insert(
+            id: weight.id,
+            measuredAt: weight.measuredAt.toUtc(),
+            weightKg: weight.weightKg,
+            updatedAt: _now(),
+          ),
+        );
+  }
+
+  @override
+  Future<void> deleteWeight(String id) async {
+    final now = _now();
+    await (db.update(db.bodyWeights)..where((t) => t.id.equals(id))).write(
+      BodyWeightsCompanion(updatedAt: Value(now), deletedAt: Value(now)),
+    );
   }
 
   @override

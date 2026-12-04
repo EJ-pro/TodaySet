@@ -36,11 +36,19 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_localizations:
     sdk: flutter
-  video_player: ^2.9.1
+  video_player: ^2.9.2
+  url_launcher: ^6.3.1
   # On-device database (SQLite). See docs/02 Dev/기술 구조.md
   drift: ^2.26.0
   drift_flutter: ^0.2.4
   uuid: ^4.5.1
+  # Server: login, backup, sync between phones.
+  # See docs/02 Dev/Supabase 연동과 로그인.md
+  supabase_flutter: ^2.12.0
+  google_sign_in: ^7.2.0
+  kakao_flutter_sdk_user: ^2.0.1
+  sign_in_with_apple: ^7.0.1
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:
@@ -71,9 +79,11 @@ flutter:
   uses-material-design: true
 
   assets:
-    # Exercise clips, git-ignored until redistribution rights are confirmed.
-    - assets/media/videos/
-    - assets/media/thumbs/
+    # Exercise illustrations from RepDB, made by tools/build_repdb_catalog.py
+    # (git-ignored: the license forbids redistributing the dataset).
+    - assets/exercises/
+    # Gym visual videos and stills (tools/build_gymvisual.py, not in git).
+    - assets/gymvisual/
     # Mark on the in-app intro screen (the rest of assets/branding is source art).
     - assets/branding/mark.png
 

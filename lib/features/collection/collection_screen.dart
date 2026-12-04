@@ -7,7 +7,8 @@ import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../sheets/exercise_sheet.dart';
 
-/// S08 Collection: one card per exercise, earned by doing it once.
+/// S08 Collection: every exercise as a card, all open. Exercises you have
+/// done get a small check.
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
 
@@ -27,7 +28,6 @@ class _CollectionScreenState extends State<CollectionScreen> {
     final shown = all
         .where((e) => _filter == null || e.part == _filter)
         .toList();
-    final ratio = all.isEmpty ? 0.0 : got.length / all.length;
 
     Widget filterChip(String label, bool selected, VoidCallback onTap) {
       return Padding(
@@ -55,7 +55,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       style: AppText.inter(
                         13,
                         weight: selected ? FontWeight.w700 : FontWeight.w400,
-                        color: selected ? AppColors.onAccent : AppColors.text,
+                        color: selected ? AppColors.ink : AppColors.text,
                       ),
                     ),
                   ),
@@ -88,35 +88,22 @@ class _CollectionScreenState extends State<CollectionScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${got.length}', style: AppText.grotesk(22)),
-                const SizedBox(width: 6),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: Text(
-                    s.cardsOf(all.length),
-                    style: AppText.inter(
-                      15,
-                      weight: FontWeight.w500,
-                      color: AppColors.textSoft,
-                    ),
-                  ),
+                Text(
+                  s.exercisesTotal(all.length),
+                  style: AppText.grotesk(22),
                 ),
                 const Spacer(),
+                const Icon(
+                  Icons.check_circle,
+                  size: 16,
+                  color: AppColors.accent,
+                ),
+                const SizedBox(width: 4),
                 Text(
-                  '${(ratio * 100).round()}%',
+                  s.triedCount(got.length),
                   style: AppText.inter(13, color: AppColors.textSoft),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 8,
-                color: AppColors.accent,
-                backgroundColor: AppColors.surface2,
-              ),
             ),
             const SizedBox(height: 16),
             SingleChildScrollView(
@@ -130,7 +117,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   ),
                   for (final p in BodyPart.values)
                     filterChip(
-                      '${s.part(p)} ${all.where((e) => e.part == p && got.contains(e.id)).length}/${all.where((e) => e.part == p).length}',
+                      '${s.part(p)} ${all.where((e) => e.part == p).length}',
                       _filter == p,
                       () => setState(() => _filter = p),
                     ),
@@ -152,7 +139,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   final e = shown.elementAt(i);
                   return _CollectionCard(
                     exercise: e,
-                    earned: got.contains(e.id),
+                    tried: got.contains(e.id),
                   );
                 },
               ),
@@ -165,52 +152,64 @@ class _CollectionScreenState extends State<CollectionScreen> {
 }
 
 class _CollectionCard extends StatelessWidget {
-  const _CollectionCard({required this.exercise, required this.earned});
+  const _CollectionCard({required this.exercise, required this.tried});
 
   final Exercise exercise;
-  final bool earned;
+  final bool tried;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final faint = earned ? AppColors.textSoft : AppColors.textDim;
     return Panel(
       radius: 16,
       padding: const EdgeInsets.all(8),
-      color: earned ? AppColors.surface : const Color(0xFF131418),
       onTap: () =>
           showAppSheet<void>(context, (_) => ExerciseSheet(exercise: exercise)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                s.partShort(exercise.part),
-                style: AppText.inter(10, weight: FontWeight.w700, color: faint),
+              Expanded(
+                child: Text(
+                  s.partShort(exercise.part),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.inter(
+                    10,
+                    weight: FontWeight.w700,
+                    color: AppColors.textSoft,
+                  ),
+                ),
               ),
-              Text(
-                '#${exercise.number.toString().padLeft(3, '0')}',
-                style: AppText.inter(10, weight: FontWeight.w700, color: faint),
-              ),
+              if (tried)
+                Semantics(
+                  label: s.triedCount(1),
+                  child: const Icon(
+                    Icons.check_circle,
+                    size: 14,
+                    color: AppColors.accent,
+                  ),
+                )
+              else
+                Text(
+                  '#${exercise.number.toString().padLeft(3, '0')}',
+                  style: AppText.inter(
+                    10,
+                    weight: FontWeight.w700,
+                    color: AppColors.textSoft,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 6),
           Expanded(
-            child: earned
-                ? ExerciseMedia(
-                    exercise: exercise,
-                    width: double.infinity,
-                    radius: 10,
-                  )
-                : const Center(
-                    child: Icon(
-                      Icons.lock_outline,
-                      size: 22,
-                      color: AppColors.textDim,
-                    ),
-                  ),
+            child: ExerciseMedia(
+              exercise: exercise,
+              width: double.infinity,
+              radius: 10,
+              color: ExerciseFigure.background,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(
@@ -219,12 +218,7 @@ class _CollectionCard extends StatelessWidget {
               s.name(exercise),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppText.inter(
-                12,
-                weight: FontWeight.w600,
-                height: 1.25,
-                color: earned ? AppColors.text : AppColors.textFaint,
-              ),
+              style: AppText.inter(12, weight: FontWeight.w600, height: 1.25),
             ),
           ),
         ],

@@ -20,9 +20,14 @@ class WorkoutScreen extends StatefulWidget {
     super.key,
     required this.plan,
     this.source = WorkoutSource.drawn,
+    this.day,
   });
 
   final List<Exercise> plan;
+
+  /// Logged workouts only: the date it happened, when it wasn't today.
+  /// Changeable from the header.
+  final DateTime? day;
 
   /// How this workout started; saved with the session.
   final WorkoutSource source;
@@ -35,6 +40,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   late final List<Exercise> _plan = List.of(widget.plan);
   late final List<ExerciseLog> _logs = _plan.map(_newLog).toList();
   final DateTime _startedAt = DateTime.now();
+
+  /// The past date this is logged on; null = today (live, with the clock).
+  late DateTime? _day = _pastDay(widget.day);
   final TextEditingController _a = TextEditingController();
   final TextEditingController _b = TextEditingController();
 
@@ -133,8 +141,28 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       });
       _prefill();
     } else {
-      _finish();
+      _confirmFinish();
     }
+  }
+
+  /// Sets not marked done are dropped on finish: say how many first.
+  Future<void> _confirmFinish() async {
+    final s = S.of(context);
+    final undone = _logs.fold<int>(
+      0,
+      (sum, l) => sum + l.sets.where((x) => !x.done).length,
+    );
+    if (undone > 0) {
+      final ok = await confirmAction(
+        context,
+        title: s.finishEarlyTitle,
+        body: _anyDone ? s.finishEarlyBody(undone) : s.exitNoSetsBody,
+        confirm: s.finish,
+        cancel: s.keepGoing,
+      );
+      if (!ok || !mounted) return;
+    }
+    _finish();
   }
 
   void _finish() {
@@ -146,9 +174,26 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       showToast(context, s.nothingSaved);
       return;
     }
+    var startedAt = _startedAt;
+    var duration = DateTime.now().difference(_startedAt);
+    final day = _day;
+    if (day != null) {
+      // A past day: same clock time as now on that date, and a duration
+      // from the sets (2.5 min each, as the draw estimate), since the time
+      // spent typing it in says nothing about the workout.
+      final sets = _logs.fold<int>(0, (n, l) => n + l.doneSets.length);
+      duration = Duration(seconds: sets * 150);
+      startedAt = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        _startedAt.hour,
+        _startedAt.minute,
+      );
+    }
     final result = state.completeSession(
-      startedAt: _startedAt,
-      duration: DateTime.now().difference(_startedAt),
+      startedAt: startedAt,
+      duration: duration,
       logs: _logs,
       source: widget.source,
     );
@@ -158,11 +203,20 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   }
 
   Future<void> _exit() async {
+    final s = S.of(context);
     if (!_anyDone) {
-      Navigator.of(context).pop();
+      // Nothing to save, but the drawn plan is lost: still ask.
+      final navigator = Navigator.of(context);
+      final ok = await confirmAction(
+        context,
+        title: s.leaveTitle,
+        body: s.exitNoSetsBody,
+        confirm: s.leave,
+        cancel: s.keepGoing,
+      );
+      if (ok && mounted) navigator.pop();
       return;
     }
-    final s = S.of(context);
     final save = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -188,6 +242,54 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   }
 
   bool get _manual => widget.source == WorkoutSource.manual;
+
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// [d] as a date if it's before today, else null (today).
+  static DateTime? _pastDay(DateTime? d) {
+    if (d == null) return null;
+    final day = _dateOnly(d);
+    return day.isBefore(_dateOnly(DateTime.now())) ? day : null;
+  }
+
+  Future<void> _pickDay() async {
+    final today = _dateOnly(DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _day ?? today,
+      firstDate: DateTime(today.year - 1, today.month, today.day),
+      lastDate: today,
+      helpText: S.of(context).workoutDate,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _day = _pastDay(picked));
+  }
+
+  /// Turns a finished set back into the active row with its values, so a
+  /// typo can be fixed and checked again.
+  void _reopenSet(int i) {
+    final entry = _log.sets.elementAt(i);
+    if (!entry.done) return;
+    final state = AppScope.read(context);
+    setState(() => entry.done = false);
+    HapticFeedback.selectionClick();
+    // _activeSet is now i or an earlier reopened row: load what's there.
+    final active = _log.sets.elementAt(_activeSet);
+    _a.clear();
+    _b.clear();
+    switch (_exercise.logType) {
+      case LogType.weightReps:
+        if (active.weight != null) {
+          _a.text = weight(state.toDisplayWeight(active.weight!));
+        }
+        if (active.reps != null) _b.text = '${active.reps}';
+      case LogType.reps:
+        if (active.reps != null) _b.text = '${active.reps}';
+      case LogType.time:
+        if (active.seconds != null) _b.text = '${active.seconds}';
+    }
+    showToast(context, S.of(context).setReopened);
+  }
 
   Set<String> get _planIds => {for (final e in _plan) e.id};
 
@@ -293,11 +395,19 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       icon: const Icon(Icons.close),
                     ),
                     Expanded(
-                      child: Text(
-                        clock(_elapsed),
-                        textAlign: TextAlign.center,
-                        style: AppText.grotesk(18),
-                      ),
+                      child: _manual
+                          ? _DateClock(
+                              label: _day == null
+                                  ? '${s.todayLabel} · ${clock(_elapsed)}'
+                                  : s.shortDate(_day!),
+                              tooltip: s.workoutDate,
+                              onTap: _pickDay,
+                            )
+                          : Text(
+                              clock(_elapsed),
+                              textAlign: TextAlign.center,
+                              style: AppText.grotesk(18),
+                            ),
                     ),
                     SizedBox(
                       width: 48,
@@ -360,7 +470,15 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
                   children: [
-                    ExerciseVideo(exercise: e),
+                    if (_day != null) ...[
+                      Text(
+                        s.pastWorkoutNote,
+                        textAlign: TextAlign.center,
+                        style: AppText.inter(12, color: AppColors.accent),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    ExerciseFigure(exercise: e),
                     const SizedBox(height: 14),
                     Row(
                       children: [
@@ -444,6 +562,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                               a: _a,
                               b: _b,
                               onDone: _completeSet,
+                              onUndo: () => _reopenSet(i),
                             ),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
@@ -604,6 +723,7 @@ class _SetRow extends StatelessWidget {
     required this.a,
     required this.b,
     required this.onDone,
+    required this.onUndo,
   });
 
   final int number;
@@ -614,6 +734,9 @@ class _SetRow extends StatelessWidget {
   final TextEditingController a;
   final TextEditingController b;
   final VoidCallback onDone;
+
+  /// Unchecks a finished set to fix it.
+  final VoidCallback onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -660,14 +783,30 @@ class _SetRow extends StatelessWidget {
 
     Widget check;
     if (entry.done) {
-      check = Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppColors.accent,
-          borderRadius: BorderRadius.circular(10),
+      // Tap again to uncheck and edit.
+      check = Tooltip(
+        message: s.setUndo(number),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            gradient: AppColors.fillGradient,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.circular(10),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onUndo,
+              child: const Icon(
+                Icons.check,
+                size: 20,
+                color: AppColors.onAccent,
+              ),
+            ),
+          ),
         ),
-        child: const Icon(Icons.check, size: 20, color: AppColors.onAccent),
       );
     } else if (active) {
       check = Tooltip(
@@ -782,6 +921,60 @@ class _NumberField extends StatelessWidget {
               highlight ? 1.5 : 1,
             ),
             focusedBorder: border(AppColors.accent, 1.5),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Logged workouts: today's clock, or the past date it's logged on.
+/// Tap to change the date.
+class _DateClock extends StatelessWidget {
+  const _DateClock({
+    required this.label,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final String label;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 16,
+                  color: AppColors.textSoft,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.grotesk(16),
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_drop_down,
+                  size: 20,
+                  color: AppColors.textSoft,
+                ),
+              ],
+            ),
           ),
         ),
       ),

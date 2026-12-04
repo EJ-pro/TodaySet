@@ -23,6 +23,8 @@ class ExerciseSheet extends StatelessWidget {
     final lastDay = state.lastDate(e);
     final hidden = state.excluded.contains(e.id);
     final steps = s.steps(e);
+    final tips = s.tips(e);
+    final clash = state.injuryConflictsFor(e);
 
     Widget record(String label, String value) => Expanded(
       child: Container(
@@ -59,7 +61,7 @@ class ExerciseSheet extends StatelessWidget {
             children: [
               const SheetHandle(),
               const SizedBox(height: 14),
-              ExerciseVideo(exercise: e, height: 180, radius: 18),
+              ExerciseFigure(exercise: e, height: 200, radius: 18),
               const SizedBox(height: 14),
               Text(s.name(e), style: AppText.grotesk(24, letterSpacing: -0.4)),
               const SizedBox(height: 8),
@@ -78,6 +80,37 @@ class ExerciseSheet extends StatelessWidget {
                     ),
                 ],
               ),
+              if (clash.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.warnBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.healing_outlined,
+                        size: 18,
+                        color: AppColors.warnText,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          s.injuryWarning(clash),
+                          style: AppText.inter(
+                            13,
+                            color: AppColors.warnText,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (!e.drawable) ...[
                 const SizedBox(height: 10),
                 Text(
@@ -122,6 +155,32 @@ class ExerciseSheet extends StatelessWidget {
                       ],
                     ),
                   ),
+              if (tips.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                SectionLabel(s.formTips),
+                const SizedBox(height: 8),
+                for (final tip in tips)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(
+                          width: 20,
+                          child: Icon(Icons.check, size: 15, color: AppColors.accent),
+                        ),
+                        Expanded(
+                          child: Text(
+                            tip,
+                            style: AppText.inter(14, color: const Color(0xFFD7D9DE), height: 1.45),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 6),
+              Text(s.dataCredit, style: AppText.inter(11, color: AppColors.textFaint)),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -171,7 +230,7 @@ class ExerciseSheet extends StatelessWidget {
                               style: AppText.inter(
                                 15,
                                 weight: FontWeight.w700,
-                                color: AppColors.onAccent,
+                                color: AppColors.ink,
                               ),
                             ),
                           ),

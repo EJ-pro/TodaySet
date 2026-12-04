@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../auth/auth_service.dart';
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../domain/models.dart';
+import '../../domain/training_stats.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 import '../health/health_notice_screen.dart';
 import '../plus/plus_screen.dart';
+import '../profile/body_screen.dart';
+import '../profile/injury_screen.dart';
 
 /// S09 Me and settings.
 class MeScreen extends StatelessWidget {
@@ -17,6 +23,47 @@ class MeScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final s = S.of(context);
     final settings = state.settings;
+    final auth = AuthScope.of(context);
+    final account = auth?.user;
+
+    Future<void> signOut() async {
+      final ok = await confirmAction(
+        context,
+        title: s.signOutTitle,
+        body: s.signOutBody,
+        confirm: s.signOut,
+        cancel: s.cancel,
+      );
+      if (!ok || !context.mounted) return;
+      try {
+        // TODO(sync phase 2): SyncService.flushAndClear() first, so the next
+        // account on this phone doesn't see these records.
+        await auth!.signOut();
+      } catch (e) {
+        debugPrint('TodaySet: sign-out failed: $e');
+        if (context.mounted) showToast(context, s.actionFailed);
+      }
+    }
+
+    Future<void> deleteAccount() async {
+      final ok = await confirmAction(
+        context,
+        title: s.deleteAccountTitle,
+        body: s.deleteAccountBody,
+        confirm: s.delete,
+        cancel: s.cancel,
+      );
+      if (!ok || !context.mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        // TODO(sync phase 2): also wipe the local database.
+        await auth!.deleteAccount();
+        messenger.showSnackBar(SnackBar(content: Text(s.accountDeleted)));
+      } catch (e) {
+        debugPrint('TodaySet: account deletion failed: $e');
+        if (context.mounted) showToast(context, s.actionFailed);
+      }
+    }
 
     Widget stat(String value, String label, {Color color = AppColors.text}) =>
         Expanded(
@@ -88,12 +135,15 @@ class MeScreen extends StatelessWidget {
               const SizedBox(width: 8),
               stat('${state.sessions.length}', s.workouts),
               const SizedBox(width: 8),
-              stat('${state.collected.length}', s.cards),
+              stat(
+                '${TrainingStats(state.sessions, now: DateTime.now()).longestStreak}',
+                s.bestStreak,
+              ),
             ],
           ),
           const SizedBox(height: 16),
           Material(
-            color: AppColors.accent,
+            color: AppColors.accentFill,
             borderRadius: BorderRadius.circular(18),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -138,6 +188,24 @@ class MeScreen extends StatelessWidget {
           _Group(
             children: [
               _Row(
+                label: s.profileAndBody,
+                value: state.currentWeightKg == null
+                    ? s.notSet
+                    : '${weightIn(state.currentWeightKg!, state.unit)} ${state.unitLabel}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const BodyScreen()),
+                ),
+              ),
+              _Row(
+                label: s.injuriesLabel,
+                value: state.activeInjuries.isEmpty
+                    ? s.noInjuries
+                    : s.injuryAreaCount(state.activeInjuries.length),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const InjuryScreen()),
+                ),
+              ),
+              _Row(
                 label: s.equipmentLabel,
                 value: s.access(settings.access),
                 onTap: pickEquipment,
@@ -156,6 +224,21 @@ class MeScreen extends StatelessWidget {
               ),
             ],
           ),
+          if (account != null) ...[
+            const SizedBox(height: 16),
+            _GroupLabel(s.account),
+            _Group(
+              children: [
+                _Row(
+                  label: s.signedInAs,
+                  value: s.accountValue(account.provider, account.email),
+                  onTap: () {},
+                ),
+                _Row(label: s.signOut, value: '', onTap: signOut),
+                _Row(label: s.deleteAccount, value: '', onTap: deleteAccount),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           _GroupLabel(s.app),
           _Group(
@@ -178,6 +261,23 @@ class MeScreen extends StatelessWidget {
                 label: s.legal,
                 value: '',
                 onTap: () => showToast(context, s.legalSoon),
+              ),
+              // Required by the RepDB free-tier license: a visible credit link.
+              _Row(
+                label: s.credits,
+                value: s.creditsValue,
+                onTap: () async {
+                  final ok = await launchUrl(Uri.parse('https://repdb.co'), mode: LaunchMode.externalApplication);
+                  if (!ok && context.mounted) showToast(context, s.linkFailed);
+                },
+              ),
+              _Row(
+                label: s.videoCredits,
+                value: s.videoCreditsValue,
+                onTap: () async {
+                  final ok = await launchUrl(Uri.parse('https://www.gymvisual.com'), mode: LaunchMode.externalApplication);
+                  if (!ok && context.mounted) showToast(context, s.linkFailed);
+                },
               ),
             ],
           ),

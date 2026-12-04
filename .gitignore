@@ -31,6 +31,7 @@ ios/Runner/GeneratedPluginRegistrant.*
 .env
 .env.*
 !.env.example
+!.env.example.json
 
 # Obsidian (keep shared settings, ignore personal layout)
 docs/.obsidian/workspace*.json
@@ -55,3 +56,22 @@ Thumbs.db
 # Local logs
 analyze-log.txt
 test-log.txt
+
+# RepDB free dataset: in-app use only, no redistribution as a dataset (public repo).
+# Rebuild locally: python tools/build_repdb_catalog.py
+/local-media/repdb/
+/local-media/repdb-ko/
+/assets/exercises/*
+/assets/repdb-samples/
+!/assets/exercises/.gitkeep
+/lib/data/catalog.g.dart
+/docs/repdb-catalog-review.json
+
+# Gym visual catalogue list and the videos they send (not ours to publish)
+/docs/Gym-Visual-EXERCISES-list.xlsx
+/assets/gymvisual/*
+!/assets/gymvisual/.gitkeep
+/local-media/gymvisual/
+
+# Everything under local-media stays on this machine (licensed media, translations).
+/local-media/

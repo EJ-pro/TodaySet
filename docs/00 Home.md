@@ -18,7 +18,7 @@ updated: 2026-12-03
 ## 개발
 - [[기술 구조]]
 - [[출시 빌드와 서명]]
-- [[TodaySet 운동 카탈로그 기준]] · 통합 운동 카탈로그 JSON(`todayset-exercise-catalog-merged-draft.json`, 로컬 전용·git 제외): 운동 후보 1,699개와 원본 검토 대기 103개
+- [[TodaySet 운동 카탈로그 기준]] · 앱 카탈로그는 RepDB 무료판 → [[ADR-005 운동 데이터는 RepDB 무료판]]
 - [[뽑기 엔진 명세]]: 코드(`lib/domain/draw_engine.dart`)와 1:1로 맞춘 규칙
 - [[개발 환경 세팅]]
 
@@ -33,6 +33,7 @@ updated: 2026-12-03
 - [[ADR-002 앱 이름 TodaySet]]
 - [[ADR-003 운동 GIF는 라이선스 구매로 시작]]
 - [[ADR-004 로컬 DB는 drift, 서버는 Supabase]]
+- [[ADR-005 운동 데이터는 RepDB 무료판]]
 
 ## 작업 로그
 `05 Logs` 폴더. Obsidian의 "오늘의 노트"를 누르면 [[작업 로그]] 템플릿으로 생성된다.

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
-import '../../domain/models.dart';
+import '../../domain/training_stats.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
 
-/// S05 Workout complete: summary, new card, share.
+/// S05 Workout complete: summary, streak, share.
 class DoneScreen extends StatelessWidget {
   const DoneScreen({super.key, required this.result});
 
@@ -18,8 +18,12 @@ class DoneScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final s = S.of(context);
     final session = result.session;
-    final total = state.engine.exercises.length;
-    final card = result.newCards.isEmpty ? null : result.newCards.first;
+    final now = DateTime.now();
+    final stats = TrainingStats(state.sessions, now: now);
+    final streak = stats.currentStreak;
+    final longest = stats.longestStreak;
+    final byDay = stats.setsByDay;
+    final monday = stats.weekStart;
     final best = result.newBests.entries.isEmpty
         ? null
         : result.newBests.entries.first;
@@ -66,22 +70,6 @@ class DoneScreen extends StatelessWidget {
                       height: 1.1,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.local_fire_department_outlined,
-                        size: 16,
-                        color: AppColors.streak,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        s.streakDays(state.streak),
-                        style: AppText.inter(14, color: AppColors.textSoft),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 22),
                   Row(
                     children: [
@@ -101,37 +89,90 @@ class DoneScreen extends StatelessWidget {
                   Panel(
                     padding: const EdgeInsets.all(18),
                     radius: 24,
-                    borderColor: card != null
-                        ? AppColors.accent
-                        : AppColors.line,
-                    borderWidth: card != null ? 1.5 : 1,
+                    borderColor: AppColors.accent,
+                    borderWidth: 1.5,
                     child: Column(
                       children: [
+                        Text(s.streakTitle, style: AppText.eyebrow()),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.local_fire_department,
+                              size: 34,
+                              color: AppColors.streak,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              s.dayCount(streak),
+                              style: AppText.grotesk(36, height: 1),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            for (var i = 0; i < 7; i++) ...[
+                              if (i > 0) const SizedBox(width: 6),
+                              Expanded(
+                                child: () {
+                                  final d = DateTime(
+                                    monday.year,
+                                    monday.month,
+                                    monday.day + i,
+                                  );
+                                  final on = (byDay[d] ?? 0) > 0;
+                                  return Column(
+                                    children: [
+                                      Container(
+                                        height: 30,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: on
+                                              ? AppColors.fillGradient
+                                              : null,
+                                          color: on ? null : AppColors.surface2,
+                                        ),
+                                        child: on
+                                            ? const Icon(
+                                                Icons.check,
+                                                size: 16,
+                                                color: AppColors.onAccent,
+                                              )
+                                            : null,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        s.weekdayLettersMon[i],
+                                        style: AppText.inter(
+                                          11,
+                                          color: AppColors.textSoft,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }(),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 12),
                         Text(
-                          card != null ? s.newCard : s.collectionEyebrow,
-                          style: AppText.eyebrow(
-                            color: card != null
+                          streak >= 2 && streak >= longest
+                              ? s.streakNewBest
+                              : '${s.streakBest(longest)} · ${s.streakKeep}',
+                          textAlign: TextAlign.center,
+                          style: AppText.inter(
+                            13,
+                            weight: streak >= 2 && streak >= longest
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: streak >= 2 && streak >= longest
                                 ? AppColors.accent
                                 : AppColors.textSoft,
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        if (card != null)
-                          Transform.rotate(
-                            angle: -0.05,
-                            child: _MiniCard(exercise: card),
-                          ),
-                        if (card == null)
-                          Text(
-                            s.noNewCard,
-                            textAlign: TextAlign.center,
-                            style: AppText.inter(14, color: AppColors.textSoft),
-                          ),
-                        const SizedBox(height: 14),
-                        Text(
-                          '${s.collectionCount(state.collected.length, total)}'
-                          '${result.newCards.length > 1 ? s.moreNew(result.newCards.length - 1) : ''}',
-                          style: AppText.inter(14, color: AppColors.textSoft),
                         ),
                       ],
                     ),
@@ -187,69 +228,6 @@ class DoneScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MiniCard extends StatelessWidget {
-  const _MiniCard({required this.exercise});
-
-  final Exercise exercise;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    return Container(
-      width: 150,
-      height: 196,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        border: Border.all(color: AppColors.lineStrong),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                s.partShort(exercise.part),
-                style: AppText.inter(
-                  11,
-                  weight: FontWeight.w700,
-                  color: AppColors.textSoft,
-                ),
-              ),
-              Text(
-                '#${exercise.number.toString().padLeft(3, '0')}',
-                style: AppText.inter(
-                  11,
-                  weight: FontWeight.w700,
-                  color: AppColors.textSoft,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: ExerciseMedia(
-              exercise: exercise,
-              width: double.infinity,
-              radius: 12,
-              color: AppColors.surface,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            s.name(exercise),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.grotesk(16, height: 1.15),
-          ),
-        ],
       ),
     );
   }

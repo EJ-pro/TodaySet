@@ -47,7 +47,7 @@ class _SwapSheetState extends State<SwapSheet> {
       widget.workout,
       state.settings,
       random: _random,
-      excluded: state.excluded,
+      excluded: state.drawExcluded,
       skip: _shown,
     );
     if (options.isEmpty && _shown.isNotEmpty) {
@@ -58,7 +58,7 @@ class _SwapSheetState extends State<SwapSheet> {
         widget.workout,
         state.settings,
         random: _random,
-        excluded: state.excluded,
+        excluded: state.drawExcluded,
       );
     }
     _shown.addAll(options.map((e) => e.id));

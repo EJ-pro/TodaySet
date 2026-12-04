@@ -25,9 +25,16 @@ docs/                         Obsidian 볼트 (기획·개발 문서)
 ## 문서
 `docs/` 폴더를 Obsidian에서 "보관소로 폴더 열기"로 여세요. 시작은 `docs/00 Home.md`.
 
-## 운동 영상 (로컬 전용)
-- 영상 909개는 `assets/media/videos/`, 미리보기는 `assets/media/thumbs/`에 있고 **git에 올리지 않는다** (재배포 권리 확인 전). 매칭 안 된 원본은 `local-media/helbotin/pending/`.
-- 운동 목록은 `python tools/build_app_catalog.py`로 다시 만든다 → `lib/data/catalog.g.dart` (909개, 자동 분류 초안 포함).
+## 운동 데이터 (RepDB, 처음 한 번 생성 필요)
+- 운동 708개와 그림은 [RepDB](https://repdb.co) 무료판을 쓴다. 상업 앱 안에서 쓸 수 있고, 앱 안에 출처 링크를 보여줘야 한다 (내 정보 › 운동 데이터).
+- **이 저장소에는 RepDB 데이터·그림·생성 카탈로그를 올리지 않는다** (라이선스: 데이터셋 재배포 금지, 이 저장소는 공개).
+- 클론한 뒤 빌드 전에 한 번 실행:
+  ```
+  python tools/build_repdb_catalog.py
+  ```
+  → `local-media/repdb/`(원본), `assets/exercises/`(그림), `lib/data/catalog.g.dart`(카탈로그) 생성. 최신으로 받기: `--update`
+- 한국어 이름: `tools/repdb_ko_names.json` (직접 번역). 뽑기 규칙용 태그는 스크립트가 RepDB 필드에서 만든다.
+- 예전 헬보틴 영상과 그 기반 데이터는 삭제했다 (플랜핏 등이 쓰는 Gym visual 콘텐츠로 판단, 권리 없음).
 - 이 폴더가 없으면 빌드가 실패한다. 새 PC에서는 폴더를 따로 복사해야 한다.
 
 ## 개발 체크리스트
@@ -42,7 +49,7 @@ docs/                         Obsidian 볼트 (기획·개발 문서)
 - [x] 첫 실행 → 조건 선택 → 룰렛·고정·다시 돌리기 → 세트 기록·휴식·교체 → 완료 구현
 - [x] 기록·상세·도감·설정·Plus 화면과 공통 시트 구현
 - [x] 영어·한국어 화면과 언어 설정 구현
-- [x] 운동 ID·분류 기준 작성. 통합 카탈로그 초안(`docs/todayset-exercise-catalog-merged-draft.json`, 로컬 전용)에 운동 후보 1,699개와 원본 검토 대기 103개 정리
+- [x] 운동 ID·분류 기준 작성. (초안 데이터는 RepDB 전환 후 삭제)
 
 ### DB와 운동 로그
 

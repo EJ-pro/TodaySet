@@ -82,7 +82,7 @@ class _PlusScreenState extends State<PlusScreen> {
                 if (badge != null)
                   Tag(
                     badge,
-                    background: AppColors.accent,
+                    background: AppColors.accentFill,
                     color: AppColors.onAccent,
                   ),
               ],
@@ -118,7 +118,7 @@ class _PlusScreenState extends State<PlusScreen> {
                     alignment: Alignment.centerLeft,
                     child: Tag(
                       'PLUS',
-                      background: AppColors.accent,
+                      background: AppColors.accentFill,
                       color: AppColors.onAccent,
                     ),
                   ),

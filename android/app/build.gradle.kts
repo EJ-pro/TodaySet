@@ -15,6 +15,15 @@ val keystoreProperties = Properties().apply {
 }
 val hasReleaseKey = keystorePropertiesFile.exists()
 
+// Kakao native app key for the Kakao login redirect scheme in AndroidManifest
+// (kakao<key>://oauth). Not secret, but kept out of git with the other keys:
+// add `kakao.nativeAppKey=...` to android/local.properties.
+val localProperties = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) FileInputStream(f).use { load(it) }
+}
+val kakaoNativeAppKey: String = localProperties.getProperty("kakao.nativeAppKey") ?: ""
+
 android {
     namespace = "com.ejpro.todayset"
     compileSdk = flutter.compileSdkVersion
@@ -32,6 +41,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["kakaoNativeAppKey"] = kakaoNativeAppKey
     }
 
     signingConfigs {
