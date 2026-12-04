@@ -40,7 +40,7 @@ updated: 2026-12-04
 | --- | --- | --- |
 | Google | `google_sign_in` 7 (안드로이드 Credential Manager) | `signInWithIdToken(google)` |
 | 카카오 | `kakao_flutter_sdk_user` 2 (카카오톡 앱 → 없으면 카카오계정 웹) | `signInWithIdToken(kakao)` |
-| Apple | iOS 네이티브 시트 / 안드로이드는 웹 OAuth | `signInWithIdToken(apple)` / `signInWithOAuth` |
+| Apple | 웹 OAuth (전 플랫폼). iOS 출시 때 `sign_in_with_apple`이 Flutter 내장 Kotlin을 지원하면 네이티브로 교체 | `signInWithOAuth(apple)` |
 
 브라우저를 거치지 않아서 빠르고 이탈이 적다. 세션은 supabase_flutter가 폰에 저장하고 자동 갱신하므로 **한 번 로그인하면 오프라인에서도 앱을 쓸 수 있다.**
 

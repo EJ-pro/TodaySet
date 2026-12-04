@@ -1,12 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 // Hides its AuthUser: the app has its own (auth_service.dart).
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
@@ -23,7 +20,7 @@ import 'login_provider.dart';
 ///   Needs "OpenID Connect" turned on in Kakao Developers, and the
 ///   **native app key** as the Kakao Client ID in Supabase: the ID token's
 ///   audience is the key that requested it.
-/// - Apple: native sheet on iOS; on Android, Supabase's web OAuth flow.
+/// - Apple: Supabase's web OAuth flow (native sheet later, for iOS).
 ///
 /// Setup steps: docs/02 Dev/Supabase 연동과 로그인.md
 class SupabaseAuthService extends AuthService {
@@ -111,36 +108,13 @@ class SupabaseAuthService extends AuthService {
     );
   }
 
+  /// Supabase's web flow on every platform, back via the login-callback
+  /// deep link. Native Sign in with Apple (sign_in_with_apple) comes back with
+  /// the iOS release, once that plugin supports Flutter's built-in Kotlin.
   Future<void> _apple() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) {
-      // No native Apple sheet on Android: Supabase's web flow, back via
-      // the login-callback deep link.
-      await _client.auth.signInWithOAuth(
-        OAuthProvider.apple,
-        redirectTo: Env.authRedirect,
-      );
-      return;
-    }
-    final rawNonce = _client.auth.generateRawNonce();
-    final hashed = sha256.convert(utf8.encode(rawNonce)).toString();
-    final AuthorizationCredentialAppleID credential;
-    try {
-      credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [AppleIDAuthorizationScopes.email],
-        nonce: hashed,
-      );
-    } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) {
-        throw const AuthCancelled();
-      }
-      rethrow;
-    }
-    final idToken = credential.identityToken;
-    if (idToken == null) throw StateError('Apple returned no ID token.');
-    await _client.auth.signInWithIdToken(
-      provider: OAuthProvider.apple,
-      idToken: idToken,
-      nonce: rawNonce,
+    await _client.auth.signInWithOAuth(
+      OAuthProvider.apple,
+      redirectTo: Env.authRedirect,
     );
   }
 
