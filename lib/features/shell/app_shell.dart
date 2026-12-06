@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../ads/ad_widgets.dart';
+import '../../ads/ads.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/strings.dart';
@@ -22,6 +24,16 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   DateTime? _lastBack;
+
+  @override
+  void initState() {
+    super.initState();
+    // Ads (and their consent question, where the law needs one) start once
+    // the person is in the app, not on the first-run screens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AdsScope.read(context)?.start();
+    });
+  }
 
   /// Back on another tab goes Home; on Home, a second back within 2 s exits.
   void _onBack() {
@@ -70,7 +82,12 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: ColoredBox(
         color: AppColors.bg,
-        child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // History, Collection and Me only: Home has its own ad card.
+            BannerSlot(visible: _index != 0),
+            SafeArea(
           top: false,
           minimum: const EdgeInsets.only(bottom: 12),
           child: SizedBox(
@@ -111,6 +128,8 @@ class _AppShellState extends State<AppShell> {
               ],
             ),
           ),
+        ),
+          ],
         ),
       ),
       ),

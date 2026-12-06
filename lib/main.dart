@@ -4,6 +4,7 @@ import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
 // Hides its AuthUser: the app has its own (auth_service.dart).
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
+import 'ads/google_ads.dart';
 import 'app.dart';
 import 'auth/auth_service.dart';
 import 'auth/supabase_auth_service.dart';
@@ -48,6 +49,7 @@ Future<void> main() async {
       syncRemote: auth == null
           ? null
           : SupabaseSyncRemote(Supabase.instance.client),
+      ads: GoogleAds(),
     ),
   );
 }

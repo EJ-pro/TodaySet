@@ -47,6 +47,8 @@ dependencies:
   supabase_flutter: ^2.12.0
   google_sign_in: ^7.2.0
   kakao_flutter_sdk_user: ^2.0.1
+  # Ads: rewarded (+1 respin), banner, one native card. docs/04 Decisions/ADR-007
+  google_mobile_ads: ^8.0.0
 
 dev_dependencies:
   flutter_test:

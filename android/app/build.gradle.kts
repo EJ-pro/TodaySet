@@ -24,6 +24,12 @@ val localProperties = Properties().apply {
 }
 val kakaoNativeAppKey: String = localProperties.getProperty("kakao.nativeAppKey") ?: ""
 
+// AdMob app id (AndroidManifest meta-data). Google's sample id until the real
+// one is in android/local.properties as admob.appId. Ad *unit* ids come from
+// .env.json; debug builds always use Google's demo units.
+val admobAppId: String = localProperties.getProperty("admob.appId")
+    ?: "ca-app-pub-3940256099942544~3347511713"
+
 android {
     namespace = "com.ejpro.todayset"
     compileSdk = flutter.compileSdkVersion
@@ -42,6 +48,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["kakaoNativeAppKey"] = kakaoNativeAppKey
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     signingConfigs {

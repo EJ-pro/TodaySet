@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../auth/auth_service.dart';
+import '../../ads/ads.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -28,6 +29,7 @@ class MeScreen extends StatelessWidget {
     final auth = AuthScope.of(context);
     final account = auth?.user;
     final sync = SyncScope.of(context);
+    final ads = AdsScope.of(context);
 
     Future<void> signOut() async {
       // A last push first, so the question can say what would be lost.
@@ -279,6 +281,13 @@ class MeScreen extends StatelessWidget {
           _GroupLabel(s.app),
           _Group(
             children: [
+              // Required where Google's consent form applies (EEA, UK, CH).
+              if (ads != null && ads.privacyOptionsRequired)
+                _Row(
+                  label: s.adPrivacyOptions,
+                  value: '',
+                  onTap: () => ads.showPrivacyOptions(),
+                ),
               _Row(
                 label: s.language,
                 value: s.languageName(state.language),

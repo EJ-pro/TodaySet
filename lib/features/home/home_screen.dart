@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../ads/ad_widgets.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -99,6 +100,8 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+          // One ad card (adds its own top gap; nothing until it loads).
+          const HomeNativeAd(),
           const SizedBox(height: 12),
           _ActivityCard(stats: stats, today: now),
           const SizedBox(height: 12),

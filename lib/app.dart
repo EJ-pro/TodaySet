@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'ads/ads.dart';
 import 'auth/auth_service.dart';
 import 'core/theme.dart';
 import 'data/catalog.g.dart';
@@ -26,7 +27,11 @@ class TodaySetApp extends StatefulWidget {
     this.showIntro = true,
     this.auth,
     this.syncRemote,
+    this.ads,
   });
+
+  /// Ads (AdMob). Null runs without ads (widget tests).
+  final Ads? ads;
 
   /// Server side of sync. With [auth] and a [repository] that can sync
   /// (DriftRepository), the app keeps the account's data on the server.
@@ -92,7 +97,9 @@ class _TodaySetAppState extends State<TodaySetApp> {
 
   @override
   Widget build(BuildContext context) {
-    return AuthScope(
+    return AdsScope(
+      ads: widget.ads,
+      child: AuthScope(
       auth: widget.auth,
       child: SyncScope(
       controller: _sync,
@@ -125,6 +132,7 @@ class _TodaySetAppState extends State<TodaySetApp> {
             child: _intro ? const IntroScreen() : const _Root(),
           ),
         ),
+      ),
       ),
       ),
       ),

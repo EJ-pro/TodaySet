@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../ads/ads.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/strings.dart';
@@ -7,12 +8,45 @@ import '../../state/app_state.dart';
 import '../plus/plus_screen.dart';
 
 /// Sheet B: shown when today's free respins are used up.
-class LimitSheet extends StatelessWidget {
+class LimitSheet extends StatefulWidget {
   const LimitSheet({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<LimitSheet> createState() => _LimitSheetState();
+}
+
+class _LimitSheetState extends State<LimitSheet> {
+  bool _loading = false;
+
+  /// Rewarded ad: one more respin only when it was watched to the end.
+  Future<void> _watchAd() async {
     final state = AppScope.read(context);
+    final ads = AdsScope.read(context);
+    final s = S.of(context);
+    final navigator = Navigator.of(context);
+    if (ads == null) {
+      // No ads in this build (tests, local runs): grant it.
+      state.grantBonusRespin();
+      navigator.pop();
+      return;
+    }
+    setState(() => _loading = true);
+    final outcome = await ads.showRewarded();
+    if (!mounted) return;
+    setState(() => _loading = false);
+    switch (outcome) {
+      case RewardOutcome.earned:
+        state.grantBonusRespin();
+        navigator.pop();
+      case RewardOutcome.skipped:
+        showToast(context, s.adSkipped);
+      case RewardOutcome.unavailable:
+        showToast(context, s.adUnavailable);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s = S.of(context);
     return SafeArea(
       top: false,
@@ -69,13 +103,9 @@ class LimitSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             PrimaryButton(
-              label: s.watchAd,
+              label: _loading ? s.adLoading : s.watchAd,
               icon: Icons.play_arrow,
-              onPressed: () {
-                // Rewarded ad placeholder: AdMob comes with the monetization step.
-                state.grantBonusRespin();
-                Navigator.of(context).pop();
-              },
+              onPressed: _loading ? null : _watchAd,
             ),
             const SizedBox(height: 10),
             SecondaryButton(

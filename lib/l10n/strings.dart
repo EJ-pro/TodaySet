@@ -794,6 +794,16 @@ class S {
     '짧은 광고를 보면 1번 더, 플러스면 무제한이에요.',
   );
   String get watchAd => _t('Watch ad · +1 respin', '광고 보고 1번 더');
+  String get adLoading => _t('Loading ad…', '광고 불러오는 중…');
+  String get adSkipped => _t(
+    'Watch to the end to get one more respin.',
+    '광고를 끝까지 보면 1번 더 받을 수 있어요.',
+  );
+  String get adUnavailable => _t(
+    "Couldn't load an ad. Try again in a moment.",
+    '광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
+  );
+  String get adPrivacyOptions => _t('Ad privacy choices', '광고 개인정보 설정');
   String get seePlus => _t('See Plus', '플러스 보기');
   String get keepSet => _t('Keep this set', '이 세트로 할게요');
   String get swapTitle => _t('Machine taken? Swap it.', '기구가 사용 중인가요? 바꿔 드릴게요.');
