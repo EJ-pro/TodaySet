@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 /// Ad unit ids. Debug and profile builds always use Google's demo units, so
 /// tapping an ad while testing can never flag the real AdMob account.
 /// Release builds use the ids from .env.json; a release without them shows
-/// no ads at all (rather than demo ads).
+/// no ads at all (rather than demo ads). ADMOB_DEMO=true in .env.json makes a
+/// release build use the demo units too: for closed testing before the AdMob
+/// account exists. Remove it before production (docs/02 Dev/출시 빌드와 서명.md).
 ///
 /// The AdMob *app* id is not here: it goes in AndroidManifest (from
 /// android/local.properties, admob.appId) and ios/Runner/Info.plist.
@@ -33,10 +35,12 @@ class AdUnits {
     rewarded: String.fromEnvironment('ADMOB_IOS_REWARDED'),
   );
 
+  static const _forceDemo = bool.fromEnvironment('ADMOB_DEMO');
+
   static bool get _onIos => defaultTargetPlatform == TargetPlatform.iOS;
 
   static String? _pick(String real, String demo) {
-    if (!kReleaseMode) return demo;
+    if (!kReleaseMode || _forceDemo) return demo;
     return real.isEmpty ? null : real;
   }
 
