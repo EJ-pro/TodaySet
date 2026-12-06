@@ -66,6 +66,11 @@ android {
         release {
             // Never fall back to the debug key: a debug-signed bundle can't go to Play.
             if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
+            // R8 keep rules for classes made by reflection (WorkManager, billing, Kakao).
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
