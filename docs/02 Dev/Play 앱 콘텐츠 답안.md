@@ -8,7 +8,8 @@ Play Console › 앱 콘텐츠(정책 및 프로그램)에 넣은 답. 앱이 �
 
 ## 공개 페이지 (GitHub Pages, 저장소 gh-pages 브랜치)
 - 개인정보처리방침: https://ej-pro.github.io/TodaySet/privacy.html
-- 계정 삭제: https://ej-pro.github.io/TodaySet/delete-account.html
+- 계정 삭제: https://ej-pro.github.io/TodaySet/delete-account.html (데이터만 삭제: `#data`)
+- 이용약관: https://ej-pro.github.io/TodaySet/terms.html (앱 플러스 화면 링크도 이 주소)
 - 소스: `C:\Users\hsshs\dev\TodaySet-pages` (gh-pages 브랜치만 있는 별도 폴더)
 
 ## 항목별
@@ -23,7 +24,7 @@ Play Console › 앱 콘텐츠(정책 및 프로그램)에 넣은 답. 앱이 �
 | 정부 앱 | 아님 |
 | 금융 기능 | 해당 없음 |
 | 건강 | 활동 및 피트니스 (Health Connect 안 씀, 의료 기능 없음) |
-| 판매자 상태 (EU) | 구독으로 수익 → 판매자(trader). 연락처가 EU 이용자에게 공개됨. 원치 않으면 EU 국가 배포 제외 후 비판매자 검토 |
+| 판매자 상태 (EU) | 개발자 계정이 이미 판매자 → 앱도 "예, 판매자 상태 적용". 서비스 약관 URL = terms |
 
 ## 데이터 보안
 - 수집함: 예 / 전송 중 암호화: 예 / 계정 생성: 예(OAuth: Google·카카오·Apple)

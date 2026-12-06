@@ -18,6 +18,11 @@ class PlusScreen extends StatefulWidget {
   static const String _manageUrl =
       'https://play.google.com/store/account/subscriptions?package=com.ejpro.todayset';
 
+  /// Public pages (gh-pages branch, docs/02 Dev/Play 앱 콘텐츠 답안.md).
+  static const String termsUrl = 'https://ej-pro.github.io/TodaySet/terms.html';
+  static const String privacyUrl =
+      'https://ej-pro.github.io/TodaySet/privacy.html';
+
   @override
   State<PlusScreen> createState() => _PlusScreenState();
 }
@@ -61,9 +66,11 @@ class _PlusScreenState extends State<PlusScreen> {
     if (event == PlusEvent.purchased) Navigator.of(context).maybePop();
   }
 
-  Future<void> _manage() async {
+  Future<void> _manage() => _open(PlusScreen._manageUrl);
+
+  Future<void> _open(String url) async {
     final ok = await launchUrl(
-      Uri.parse(PlusScreen._manageUrl),
+      Uri.parse(url),
       mode: LaunchMode.externalApplication,
     );
     if (!ok && mounted) showToast(context, S.of(context).storeUnavailable);
@@ -163,8 +170,6 @@ class _PlusScreenState extends State<PlusScreen> {
       child: Text(text, style: AppText.inter(13, color: AppColors.textSoft)),
     );
 
-    void notConnected() => showToast(context, s.notConnected);
-
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -252,8 +257,8 @@ class _PlusScreenState extends State<PlusScreen> {
                         s.restore,
                         plus == null || busy ? null : () => plus.restore(),
                       ),
-                      link(s.terms, notConnected),
-                      link(s.privacy, notConnected),
+                      link(s.terms, () => _open(PlusScreen.termsUrl)),
+                      link(s.privacy, () => _open(PlusScreen.privacyUrl)),
                     ],
                   ),
                   if (!active)
