@@ -11,6 +11,7 @@ import 'core/env.dart';
 import 'data/db/database.dart';
 import 'data/db/drift_repository.dart';
 import 'data/repository.dart';
+import 'sync/supabase_sync_remote.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,8 +38,17 @@ Future<void> main() async {
     // deleted: saved rows stay in the database for a later fix.
     debugPrint('TodaySet: could not load saved data: $error\n$stack');
   }
+  final auth = await _auth();
   runApp(
-    TodaySetApp(repository: repository, stored: stored, auth: await _auth()),
+    TodaySetApp(
+      repository: repository,
+      stored: stored,
+      auth: auth,
+      // Same server as sign-in: sync runs only with an account.
+      syncRemote: auth == null
+          ? null
+          : SupabaseSyncRemote(Supabase.instance.client),
+    ),
   );
 }
 

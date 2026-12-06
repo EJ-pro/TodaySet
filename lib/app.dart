@@ -13,7 +13,10 @@ import 'features/health/health_notice_screen.dart';
 import 'features/intro/intro_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/app_shell.dart';
+import 'l10n/strings.dart';
 import 'state/app_state.dart';
+import 'sync/sync_controller.dart';
+import 'sync/sync_store.dart';
 
 class TodaySetApp extends StatefulWidget {
   const TodaySetApp({
@@ -22,7 +25,12 @@ class TodaySetApp extends StatefulWidget {
     this.stored,
     this.showIntro = true,
     this.auth,
+    this.syncRemote,
   });
+
+  /// Server side of sync. With [auth] and a [repository] that can sync
+  /// (DriftRepository), the app keeps the account's data on the server.
+  final SyncRemote? syncRemote;
 
   /// Sign-in. Null runs without a server and without the login screen
   /// (widget tests, builds without .env.json).
@@ -50,10 +58,23 @@ class _TodaySetAppState extends State<TodaySetApp> {
 
   late bool _intro = widget.showIntro;
   Timer? _introTimer;
+  SyncController? _sync;
 
   @override
   void initState() {
     super.initState();
+    final auth = widget.auth;
+    final repository = widget.repository;
+    final remote = widget.syncRemote;
+    if (auth != null && remote != null && repository is SyncStore) {
+      _sync = SyncController(
+        state: _state,
+        repository: repository!,
+        store: repository as SyncStore,
+        remote: remote,
+        auth: auth,
+      )..start();
+    }
     if (_intro) {
       _introTimer = Timer(IntroScreen.hold, () {
         if (mounted) setState(() => _intro = false);
@@ -64,6 +85,7 @@ class _TodaySetAppState extends State<TodaySetApp> {
   @override
   void dispose() {
     _introTimer?.cancel();
+    _sync?.dispose();
     _state.dispose();
     super.dispose();
   }
@@ -72,6 +94,8 @@ class _TodaySetAppState extends State<TodaySetApp> {
   Widget build(BuildContext context) {
     return AuthScope(
       auth: widget.auth,
+      child: SyncScope(
+      controller: _sync,
       child: AppScope(
       state: _state,
       // Rebuild MaterialApp when the language setting changes.
@@ -103,6 +127,7 @@ class _TodaySetAppState extends State<TodaySetApp> {
         ),
       ),
       ),
+      ),
     );
   }
 }
@@ -116,8 +141,42 @@ class _Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final auth = AuthScope.of(context);
+    final sync = SyncScope.of(context);
     if (state.needsHealthNotice) return const HealthNoticeScreen();
     if (auth != null && !auth.signedIn) return const LoginScreen();
+    // First sign-in on this phone: wait for the account's records (and its
+    // onboarding answers) before deciding between setup and home.
+    if (sync != null && !sync.ready) return const _Loading();
     return state.onboarded ? const AppShell() : const OnboardingScreen();
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(
+              dimension: 28,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              s.loadingAccount,
+              style: AppText.inter(15, color: AppColors.textSoft),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

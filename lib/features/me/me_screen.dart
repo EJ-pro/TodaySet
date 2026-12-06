@@ -9,9 +9,11 @@ import '../../domain/models.dart';
 import '../../domain/training_stats.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
+import '../../sync/sync_controller.dart';
 import '../health/health_notice_screen.dart';
 import '../plus/plus_screen.dart';
 import '../profile/body_screen.dart';
+import '../profile/health_sync_sheet.dart';
 import '../profile/injury_screen.dart';
 
 /// S09 Me and settings.
@@ -25,24 +27,46 @@ class MeScreen extends StatelessWidget {
     final settings = state.settings;
     final auth = AuthScope.of(context);
     final account = auth?.user;
+    final sync = SyncScope.of(context);
 
     Future<void> signOut() async {
+      // A last push first, so the question can say what would be lost.
+      final pending = sync == null ? 0 : await sync.prepareSignOut();
+      if (!context.mounted) return;
+      final healthOnlyHere =
+          sync != null &&
+          !sync.healthSync &&
+          (state.currentWeightKg != null || state.activeInjuries.isNotEmpty);
       final ok = await confirmAction(
         context,
         title: s.signOutTitle,
-        body: s.signOutBody,
+        body: [
+          s.signOutBody,
+          if (pending > 0) s.signOutPending(pending),
+          if (healthOnlyHere) s.signOutHealthLocal,
+        ].join('\n\n'),
         confirm: s.signOut,
         cancel: s.cancel,
       );
       if (!ok || !context.mounted) return;
       try {
-        // TODO(sync phase 2): SyncService.flushAndClear() first, so the next
-        // account on this phone doesn't see these records.
         await auth!.signOut();
+        // The next account on this phone starts empty.
+        await sync?.clearLocal();
       } catch (e) {
         debugPrint('TodaySet: sign-out failed: $e');
         if (context.mounted) showToast(context, s.actionFailed);
       }
+    }
+
+    String backupValue() {
+      final c = sync!;
+      final last = c.lastSynced;
+      return switch (c.status) {
+        SyncStatus.syncing => s.backupSyncing,
+        SyncStatus.failed => s.backupFailed,
+        SyncStatus.idle => last == null ? s.backupWaiting : s.backupAt(last),
+      };
     }
 
     Future<void> deleteAccount() async {
@@ -56,8 +80,8 @@ class MeScreen extends StatelessWidget {
       if (!ok || !context.mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       try {
-        // TODO(sync phase 2): also wipe the local database.
         await auth!.deleteAccount();
+        await sync?.clearLocal();
         messenger.showSnackBar(SnackBar(content: Text(s.accountDeleted)));
       } catch (e) {
         debugPrint('TodaySet: account deletion failed: $e');
@@ -234,6 +258,18 @@ class MeScreen extends StatelessWidget {
                   value: s.accountValue(account.provider, account.email),
                   onTap: () {},
                 ),
+                if (sync != null) ...[
+                  _Row(
+                    label: s.backupLabel,
+                    value: backupValue(),
+                    onTap: () => sync.syncNow(),
+                  ),
+                  _Row(
+                    label: s.healthBackup,
+                    value: sync.healthSync ? s.onLabel : s.offLabel,
+                    onTap: () => showHealthSyncSheet(context),
+                  ),
+                ],
                 _Row(label: s.signOut, value: '', onTap: signOut),
                 _Row(label: s.deleteAccount, value: '', onTap: deleteAccount),
               ],

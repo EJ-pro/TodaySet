@@ -212,6 +212,9 @@ void main() {
       expect(loaded.sessions.single.id, 'old');
       expect(loaded.sessions.single.source, 'drawn');
       expect(loaded.sessions.single.logs.single.sets.single.reps, 12);
+      // Schema 4 adds the sync outbox, empty: old rows are queued only at
+      // the first sign-in (markPending).
+      expect(await DriftRepository(old).pendingCount(), 0);
     });
 
     test(

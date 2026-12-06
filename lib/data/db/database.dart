@@ -5,10 +5,11 @@ part 'database.g.dart';
 
 // On-device database (SQLite via drift).
 //
-// Every row is ready for a later server sync (Supabase, planned for 1.1):
+// Every row syncs with the server (Supabase, lib/sync):
 // - text UUID primary keys, so rows made offline on two devices never clash
 // - updated_at on every row, to know which copy is newer
 // - deleted_at instead of hard deletes, so a delete can be synced too
+// - sync_outbox (schema 4, plain SQL) lists rows changed on this phone
 // Times are stored as UTC ISO-8601 text (see build.yaml).
 // Weights are always kilograms; the screen converts for lb users.
 
@@ -136,12 +137,25 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump this and add a step in [migration] whenever a table changes.
   /// 1: first version. 2: workout_sessions.source. 3: body_weights.
+  /// 4: sync_outbox.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
+
+  /// Rows changed on this phone and not yet pushed: one entry per write,
+  /// in order. Kept as plain SQL (no generated code): only the sync code
+  /// in DriftRepository reads it. kind: session, hidden, setting, weight.
+  static const String outboxTableSql =
+      'CREATE TABLE IF NOT EXISTS sync_outbox ('
+      'seq INTEGER PRIMARY KEY AUTOINCREMENT, '
+      'kind TEXT NOT NULL, '
+      'row_key TEXT NOT NULL)';
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement(outboxTableSql);
+    },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         // Existing sessions were all drawn: the column default covers them.
@@ -150,6 +164,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(bodyWeights);
         await m.createIndex(idxBodyWeightsMeasuredAt);
+      }
+      if (from < 4) {
+        // Records from before stay out of it: the first sign-in queues
+        // them all (SyncStore.markPending).
+        await customStatement(outboxTableSql);
       }
     },
     beforeOpen: (details) async {

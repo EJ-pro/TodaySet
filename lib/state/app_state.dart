@@ -468,6 +468,9 @@ class AppState extends ChangeNotifier {
   // ---- saving ----
   Future<void> _pending = Future.value();
 
+  /// Called after each write is queued (sync schedules a push from it).
+  VoidCallback? onWrite;
+
   /// Runs writes one after another, so a later write never lands before an
   /// earlier one. A failed write is logged and does not stop the next.
   void _write(Future<void> Function(AppRepository repo) op) {
@@ -479,6 +482,14 @@ class AppState extends ChangeNotifier {
     ) {
       debugPrint('TodaySet: save failed: $error\n$stack');
     });
+    onWrite?.call();
+  }
+
+  /// Replaces everything with freshly loaded data: after a sync brought
+  /// changes from another phone, or after the account's data was removed.
+  void replaceAll(StoredData data) {
+    _restore(data);
+    notifyListeners();
   }
 
   /// Completes when every write so far has finished.

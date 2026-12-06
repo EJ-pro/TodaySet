@@ -367,15 +367,72 @@ class S {
 
   String get signOut => _t('Sign out', '로그아웃');
   String get signOutTitle => _t('Sign out?', '로그아웃할까요?');
-  String get signOutBody =>
-      _t("You'll need to sign in again to use the app.", '앱을 쓰려면 다시 로그인해야 해요.');
+  String get signOutBody => _t(
+    'Your workouts are backed up to your account and come back when you sign in again. They are removed from this phone.',
+    '운동 기록은 계정에 백업돼 있어서 다시 로그인하면 돌아와요. 이 폰에서는 지워져요.',
+  );
+  String signOutPending(int n) => _t(
+    "$n changes haven't reached the server yet and will be lost. Connect to the internet first if you can.",
+    '아직 서버에 올라가지 않은 기록 $n개는 사라져요. 가능하면 인터넷에 연결한 뒤 로그아웃하세요.',
+  );
+  String get signOutHealthLocal => _t(
+    "Body weight and injuries aren't backed up (your choice), so they are removed with the rest.",
+    '체중·부상 정보는 백업하지 않도록 설정돼 있어서 함께 지워져요.',
+  );
   String get deleteAccount => _t('Delete account', '계정 삭제');
   String get deleteAccountTitle => _t('Delete your account?', '계정을 삭제할까요?');
   String get deleteAccountBody => _t(
-    "Your account and every workout saved on the server are deleted for good. This can't be undone.",
-    '계정과 서버에 저장된 모든 운동 기록이 영구 삭제돼요. 되돌릴 수 없어요.',
+    "Your account and every workout saved on the server are deleted for good, and so are the records on this phone. This can't be undone.",
+    '계정과 서버에 저장된 모든 운동 기록이 영구 삭제되고, 이 폰의 기록도 지워져요. 되돌릴 수 없어요.',
   );
   String get accountDeleted => _t('Your account was deleted.', '계정을 삭제했어요.');
+  String get loadingAccount =>
+      _t('Loading your records…', '계정의 기록을 불러오는 중…');
+
+  // ---- backup ----
+  String get backupLabel => _t('Backup', '백업');
+  String get backupSyncing => _t('Backing up…', '백업 중…');
+  String get backupFailed =>
+      _t('Offline · tap to retry', '연결 안 됨 · 눌러서 다시 시도');
+  String get backupWaiting => _t('Waiting', '대기 중');
+  String backupAt(DateTime t) => _t(
+    'Backed up ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} 백업됨',
+  );
+  String get healthBackup => _t('Back up weight & injuries', '체중·부상 백업');
+  String get onLabel => _t('On', '켜짐');
+  String get offLabel => _t('Off', '꺼짐');
+  String get healthSyncTitle =>
+      _t('Back up body weight and injuries too?', '체중·부상 정보도 백업할까요?');
+  String get healthSyncBody => _t(
+    'Body weight and injury details are health information, so they are backed up only if you agree separately.\n\n'
+    '• What: body-weight entries, injured areas and your injury note\n'
+    '• Why: to keep them when you change phones\n'
+    '• Where: TodaySet server (Supabase, Seoul region), until you turn this off or delete your account\n\n'
+    'You can say no: they then stay on this phone only, and are removed when you sign out. '
+    'Turning it off later deletes them from the server.',
+    '체중과 부상 정보는 건강 정보라서 따로 동의하실 때만 백업해요.\n\n'
+    '• 항목: 체중 기록, 부상 부위, 부상 메모\n'
+    '• 목적: 폰을 바꿔도 기록을 유지하기 위해\n'
+    '• 보관: TodaySet 서버(Supabase, 서울 리전), 백업을 끄거나 계정을 삭제할 때까지\n\n'
+    '동의하지 않아도 앱은 그대로 쓸 수 있어요. 대신 이 폰에만 저장되고 로그아웃하면 지워져요. '
+    '나중에 백업을 끄면 서버에서 삭제해요.',
+  );
+  String get healthSyncAgree => _t('Agree and back up', '동의하고 백업');
+  String get healthSyncKeepLocal => _t('Keep on this phone', '이 폰에만 저장');
+  String get healthSyncTurnOff =>
+      _t('Turn off and delete from server', '백업 끄고 서버에서 삭제');
+  String get healthSyncKeepOn => _t('Keep backing up', '계속 백업');
+  String get healthSyncOnDone =>
+      _t('Weight and injuries are backed up too', '체중·부상 정보도 백업해요');
+  String get healthSyncOffDone => _t(
+    'Deleted weight and injuries from the server',
+    '서버의 체중·부상 정보를 삭제했어요',
+  );
+  String get networkNeeded => _t(
+    'This needs the internet. Connect and try again.',
+    '인터넷 연결이 필요해요. 연결한 뒤 다시 시도해 주세요.',
+  );
   String get actionFailed =>
       _t('Something went wrong. Please try again.', '문제가 생겼어요. 다시 시도해 주세요.');
 
