@@ -1,26 +1,84 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/strings.dart';
+import '../../purchase/plus.dart';
 
-enum _Plan { yearly, monthly }
-
-/// S10 TodaySet Plus. Prices are the plan's first guess; store
-/// purchases (RevenueCat) are not connected yet.
+/// S10 TodaySet Plus: no ads and unlimited respins, sold as Google Play
+/// subscriptions. Prices come from the store (the person's currency); the
+/// purchase is checked by our server before Plus turns on
+/// (docs/02 Dev/결제와 플러스.md).
 class PlusScreen extends StatefulWidget {
   const PlusScreen({super.key});
+
+  static const String _manageUrl =
+      'https://play.google.com/store/account/subscriptions?package=com.ejpro.todayset';
 
   @override
   State<PlusScreen> createState() => _PlusScreenState();
 }
 
 class _PlusScreenState extends State<PlusScreen> {
-  _Plan _plan = _Plan.yearly;
+  PlusPlan _plan = PlusPlan.yearly;
+  StreamSubscription<PlusEvent>? _events;
+  Plus? _plus;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final plus = PlusScope.read(context);
+    if (!identical(plus, _plus)) {
+      _events?.cancel();
+      _plus = plus;
+      _events = plus?.events.listen(_onEvent);
+    }
+  }
+
+  @override
+  void dispose() {
+    _events?.cancel();
+    super.dispose();
+  }
+
+  void _onEvent(PlusEvent event) {
+    if (!mounted) return;
+    final s = S.of(context);
+    final text = switch (event) {
+      PlusEvent.purchased => s.plusPurchased,
+      PlusEvent.restored => s.plusRestored,
+      PlusEvent.nothingToRestore => s.plusNothingToRestore,
+      PlusEvent.pending => s.plusPending,
+      PlusEvent.otherAccount => s.plusOtherAccount,
+      PlusEvent.failed => s.plusFailed,
+      // Backing out of the store sheet needs no message.
+      PlusEvent.canceled => null,
+    };
+    if (text != null) showToast(context, text);
+    if (event == PlusEvent.purchased) Navigator.of(context).maybePop();
+  }
+
+  Future<void> _manage() async {
+    final ok = await launchUrl(
+      Uri.parse(PlusScreen._manageUrl),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && mounted) showToast(context, S.of(context).storeUnavailable);
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final plus = PlusScope.of(context);
+    final offers = plus?.offers ?? const <PlusPlan, PlusOffer>{};
+    final active = plus?.active ?? false;
+    final busy = plus?.busy ?? false;
+    final saving = yearlySavingPercent(offers);
+    final canBuy =
+        plus != null && plus.storeAvailable && offers[_plan] != null && !busy;
 
     Widget benefit(String text) => Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -41,7 +99,7 @@ class _PlusScreenState extends State<PlusScreen> {
       ),
     );
 
-    Widget plan(_Plan value, String title, String detail, {String? badge}) {
+    Widget plan(PlusPlan value, String title, String detail, {String? badge}) {
       final selected = _plan == value;
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -53,7 +111,7 @@ class _PlusScreenState extends State<PlusScreen> {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             borderColor: selected ? AppColors.accent : AppColors.line,
             borderWidth: selected ? 2 : 1,
-            onTap: () => setState(() => _plan = value),
+            onTap: busy ? null : () => setState(() => _plan = value),
             child: Row(
               children: [
                 Icon(
@@ -92,10 +150,20 @@ class _PlusScreenState extends State<PlusScreen> {
       );
     }
 
-    Widget link(String text) => TextButton(
-      onPressed: () => showToast(context, s.notConnected),
+    String detail(PlusPlan p) {
+      final offer = offers[p];
+      if (offer == null) return s.priceUnavailable;
+      return p == PlusPlan.yearly
+          ? s.perYear(offer.price)
+          : s.perMonth(offer.price);
+    }
+
+    Widget link(String text, VoidCallback? onTap) => TextButton(
+      onPressed: onTap,
       child: Text(text, style: AppText.inter(13, color: AppColors.textSoft)),
     );
+
+    void notConnected() => showToast(context, s.notConnected);
 
     return Scaffold(
       body: SafeArea(
@@ -124,21 +192,41 @@ class _PlusScreenState extends State<PlusScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    s.plusHeadline,
+                    active ? s.plusActiveTitle : s.plusHeadline,
                     style: AppText.grotesk(
                       32,
                       letterSpacing: -0.8,
                       height: 1.12,
                     ),
                   ),
+                  if (active && plus?.until != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      s.plusActiveUntil(plus!.until!.toLocal()),
+                      style: AppText.inter(14, color: AppColors.textSoft),
+                    ),
+                  ],
                   const SizedBox(height: 22),
                   benefit(s.benefitRespins),
                   benefit(s.benefitNoAds),
-                  benefit(s.benefitOwnList),
-                  benefit(s.benefitCharts),
-                  const SizedBox(height: 8),
-                  plan(_Plan.yearly, s.yearly, s.yearlyDetail, badge: s.save48),
-                  plan(_Plan.monthly, s.monthly, s.monthlyDetail),
+                  if (!active) ...[
+                    const SizedBox(height: 8),
+                    plan(
+                      PlusPlan.yearly,
+                      s.yearly,
+                      detail(PlusPlan.yearly),
+                      badge: saving == null ? null : s.savePercent(saving),
+                    ),
+                    plan(PlusPlan.monthly, s.monthly, detail(PlusPlan.monthly)),
+                    if (plus != null && !plus.storeAvailable)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          s.storeUnavailable,
+                          style: AppText.inter(13, color: AppColors.textSoft),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),
@@ -147,23 +235,37 @@ class _PlusScreenState extends State<PlusScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PrimaryButton(
-                    label: s.continueLabel,
-                    onPressed: () => showToast(context, s.purchasesSoon),
-                  ),
+                  if (active)
+                    PrimaryButton(
+                      label: s.manageSubscription,
+                      onPressed: _manage,
+                    )
+                  else
+                    PrimaryButton(
+                      label: busy ? '…' : s.subscribe,
+                      onPressed: canBuy ? () => plus!.buy(_plan) : null,
+                    ),
                   Wrap(
                     alignment: WrapAlignment.center,
-                    children: [link(s.restore), link(s.terms), link(s.privacy)],
+                    children: [
+                      link(
+                        s.restore,
+                        plus == null || busy ? null : () => plus.restore(),
+                      ),
+                      link(s.terms, notConnected),
+                      link(s.privacy, notConnected),
+                    ],
                   ),
-                  Text(
-                    s.renews,
-                    textAlign: TextAlign.center,
-                    style: AppText.inter(
-                      11,
-                      color: AppColors.textFaint,
-                      height: 1.5,
+                  if (!active)
+                    Text(
+                      s.renews,
+                      textAlign: TextAlign.center,
+                      style: AppText.inter(
+                        11,
+                        color: AppColors.textFaint,
+                        height: 1.5,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

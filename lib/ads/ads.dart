@@ -22,6 +22,20 @@ abstract class Ads extends ChangeNotifier {
   /// True once consent is settled and the SDK may request ads.
   bool get ready;
 
+  bool _suppressed = false;
+
+  /// TodaySet Plus: no ads anywhere.
+  bool get suppressed => _suppressed;
+
+  void setSuppressed(bool value) {
+    if (_suppressed == value) return;
+    _suppressed = value;
+    notifyListeners();
+  }
+
+  /// Whether ad slots should load and show.
+  bool get showAds => ready && !_suppressed;
+
   /// Asks for consent where the law needs it (EEA, UK, Switzerland), then
   /// starts the SDK. Safe to call more than once.
   Future<void> start();

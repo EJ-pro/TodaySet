@@ -49,6 +49,8 @@ dependencies:
   kakao_flutter_sdk_user: ^2.0.1
   # Ads: rewarded (+1 respin), banner, one native card. docs/04 Decisions/ADR-007
   google_mobile_ads: ^8.0.0
+  in_app_purchase: ^3.2.3
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:

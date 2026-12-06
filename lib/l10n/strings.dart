@@ -652,9 +652,12 @@ class S {
   String get workouts => _t('Workouts', '운동 횟수');
   String get cards => _t('Cards', '카드');
   String get plusTitle => _t('TodaySet Plus', 'TodaySet 플러스');
-  String get plusSub => _t(
-    'Unlimited respins, no ads, progress charts',
-    '다시 뽑기 무제한, 광고 제거, 성장 그래프',
+  String get plusSub =>
+      _t('Unlimited respins, no ads', '다시 뽑기 무제한, 광고 제거');
+  String get plusActiveTitle => _t('Plus is on', '플러스 이용 중');
+  String plusActiveUntil(DateTime d) => _t(
+    'Renews or ends ${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+    '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')} 갱신 또는 종료',
   );
   String get training => _t('TRAINING', '운동 설정');
   String get equipmentLabel => _t('Equipment', '장비');
@@ -684,25 +687,45 @@ class S {
   String get plusHeadline => _t('Spin as much as you like.', '마음껏 뽑으세요.');
   String get benefitRespins => _t('Unlimited respins', '다시 뽑기 무제한');
   String get benefitNoAds => _t('No ads', '광고 없음');
-  String get benefitOwnList =>
-      _t('Spin from your own exercise list', '내 운동 목록으로 뽑기');
-  String get benefitCharts =>
-      _t('Progress charts for every exercise', '운동별 성장 그래프');
   String get yearly => _t('Yearly', '연간');
   String get monthly => _t('Monthly', '월간');
-  String get yearlyDetail =>
-      _t(r'$24.99 / year · $2.08 / month', r'연 $24.99 · 월 $2.08');
-  String get monthlyDetail => _t(r'$3.99 / month', r'월 $3.99');
-  String get save48 => _t('SAVE 48%', '48% 할인');
-  String get purchasesSoon =>
-      _t('Purchases are not connected yet.', '결제는 아직 연결되지 않았어요.');
+  String perYear(String price) => _t('$price / year', '연 $price');
+  String perMonth(String price) => _t('$price / month', '월 $price');
+  String savePercent(int pct) => _t('SAVE $pct%', '$pct% 할인');
+  String get priceUnavailable =>
+      _t('Price unavailable', '가격을 불러오지 못했어요');
+  String get subscribe => _t('Subscribe', '구독하기');
+  String get manageSubscription => _t('Manage subscription', '구독 관리');
+  String get storeUnavailable => _t(
+    "Google Play isn't available right now. Check your connection and Play Store sign-in.",
+    'Google Play에 연결할 수 없어요. 인터넷과 Play 스토어 로그인을 확인해 주세요.',
+  );
+  String get plusPurchased => _t('Welcome to Plus!', '플러스가 시작됐어요!');
+  String get plusRestored => _t('Plus restored', '플러스를 복원했어요');
+  String get plusNothingToRestore =>
+      _t('No subscription to restore', '복원할 구독이 없어요');
+  String get plusPending => _t(
+    'Payment pending. Plus starts once it goes through.',
+    '결제 대기 중이에요. 결제가 완료되면 플러스가 시작돼요.',
+  );
+  String get plusOtherAccount => _t(
+    'This subscription belongs to another TodaySet account. Sign in with that account.',
+    '이 구독은 다른 TodaySet 계정에 연결돼 있어요. 그 계정으로 로그인해 주세요.',
+  );
+  String get plusFailed => _t(
+    "Couldn't finish. You weren't charged twice; we'll check again on the next start.",
+    '완료하지 못했어요. 중복 결제는 없고, 다음에 앱을 열 때 다시 확인해요.',
+  );
+  String get respinUnlimited => _t('Respin', '다시 뽑기');
   String get notConnected => _t('Not connected yet.', '아직 연결되지 않았어요.');
   String get restore => _t('Restore purchase', '구매 복원');
   String get terms => _t('Terms', '약관');
   String get privacy => _t('Privacy', '개인정보');
   String get renews => _t(
-    'Renews automatically. Cancel anytime in your store settings.',
-    '자동으로 갱신돼요. 스토어 설정에서 언제든 해지할 수 있어요.',
+    'Paid through Google Play. Renews automatically at the price shown until you cancel; '
+        'cancel anytime in Google Play › Payments & subscriptions, at least a day before the renewal date.',
+    'Google Play로 결제돼요. 해지하기 전까지 표시된 가격으로 자동 갱신되며, '
+        'Google Play › 결제 및 구독에서 언제든 해지할 수 있어요(갱신일 하루 전까지).',
   );
   String get close => _t('Close', '닫기');
 

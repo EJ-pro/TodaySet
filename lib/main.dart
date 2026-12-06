@@ -12,6 +12,7 @@ import 'core/env.dart';
 import 'data/db/database.dart';
 import 'data/db/drift_repository.dart';
 import 'data/repository.dart';
+import 'purchase/play_plus.dart';
 import 'sync/supabase_sync_remote.dart';
 
 Future<void> main() async {
@@ -50,6 +51,14 @@ Future<void> main() async {
           ? null
           : SupabaseSyncRemote(Supabase.instance.client),
       ads: GoogleAds(),
+      // Plus needs an account: the server ties each purchase to one.
+      plus: auth == null
+          ? null
+          : PlayPlus(
+              client: Supabase.instance.client,
+              auth: auth,
+              store: repository,
+            ),
     ),
   );
 }

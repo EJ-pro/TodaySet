@@ -74,6 +74,7 @@ class AppState extends ChangeNotifier {
   final Map<BodyPart, DateTime> _lastTrained = {};
   int _respinsUsed = 0;
   int _bonusRespins = 0;
+  bool _plus = false;
 
   // Profile (all optional) and injuries.
   double? _heightCm;
@@ -168,7 +169,18 @@ class AppState extends ChangeNotifier {
   /// Newest first.
   List<WorkoutSession> get sessions => List.unmodifiable(_sessions.reversed);
 
+  /// TodaySet Plus is on (set from the store/server, not saved here).
+  bool get plus => _plus;
+
+  void setPlus(bool value) {
+    if (_plus == value) return;
+    _plus = value;
+    notifyListeners();
+  }
+
+  /// Respins left today. Plus has no limit.
   int get respinsLeft {
+    if (_plus) return 1 << 20;
     _rollDay();
     return freeRespins + _bonusRespins - _respinsUsed;
   }
@@ -379,6 +391,7 @@ class AppState extends ChangeNotifier {
 
   /// Returns false when no respins are left today.
   bool useRespin() {
+    if (_plus) return true;
     _rollDay();
     if (respinsLeft <= 0) return false;
     _respinsUsed++;

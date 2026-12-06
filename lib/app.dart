@@ -15,6 +15,7 @@ import 'features/intro/intro_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'l10n/strings.dart';
+import 'purchase/plus.dart';
 import 'state/app_state.dart';
 import 'sync/sync_controller.dart';
 import 'sync/sync_store.dart';
@@ -28,7 +29,11 @@ class TodaySetApp extends StatefulWidget {
     this.auth,
     this.syncRemote,
     this.ads,
+    this.plus,
   });
+
+  /// TodaySet Plus (Google Play). Null runs free-tier (widget tests).
+  final Plus? plus;
 
   /// Ads (AdMob). Null runs without ads (widget tests).
   final Ads? ads;
@@ -80,6 +85,11 @@ class _TodaySetAppState extends State<TodaySetApp> {
         auth: auth,
       )..start();
     }
+    final plus = widget.plus;
+    if (plus != null) {
+      plus.addListener(_onPlus);
+      unawaited(plus.start());
+    }
     if (_intro) {
       _introTimer = Timer(IntroScreen.hold, () {
         if (mounted) setState(() => _intro = false);
@@ -87,8 +97,16 @@ class _TodaySetAppState extends State<TodaySetApp> {
     }
   }
 
+  /// Plus turns off ads and the respin limit.
+  void _onPlus() {
+    final active = widget.plus?.active ?? false;
+    _state.setPlus(active);
+    widget.ads?.setSuppressed(active);
+  }
+
   @override
   void dispose() {
+    widget.plus?.removeListener(_onPlus);
     _introTimer?.cancel();
     _sync?.dispose();
     _state.dispose();
@@ -97,7 +115,9 @@ class _TodaySetAppState extends State<TodaySetApp> {
 
   @override
   Widget build(BuildContext context) {
-    return AdsScope(
+    return PlusScope(
+      plus: widget.plus,
+      child: AdsScope(
       ads: widget.ads,
       child: AuthScope(
       auth: widget.auth,
@@ -132,6 +152,7 @@ class _TodaySetAppState extends State<TodaySetApp> {
             child: _intro ? const IntroScreen() : const _Root(),
           ),
         ),
+      ),
       ),
       ),
       ),

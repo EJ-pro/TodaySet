@@ -31,7 +31,7 @@ updated: 2026-12-03
 | S07 | 지난 운동 상세 | ✅ `features/history/session_screen.dart` |
 | S08 | Collection | ✅ `features/collection` |
 | S09 | Me · 설정 | ✅ `features/me` (언어·약관은 안내만) |
-| S10 | 플러스 구독 | ✅ 화면만 `features/plus` (결제 미연결) |
+| S10 | 플러스 구독 | ✅ `features/plus` + `lib/purchase` (Google Play 결제, Play Console 등록 전) |
 | A·B·C | 운동 상세 · 한도 · 교체 시트 | ✅ `features/sheets` (광고는 자리만) |
 
 > 모든 데이터는 아직 메모리에만 있다. 앱을 끄면 기록이 사라진다.

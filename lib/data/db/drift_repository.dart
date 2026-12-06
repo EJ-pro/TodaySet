@@ -648,7 +648,7 @@ class DriftRepository implements AppRepository, SyncStore {
       await db.customStatement('DELETE FROM sync_outbox');
       await db.customStatement(
         "DELETE FROM app_settings WHERE setting_key IN ($synced) "
-        "OR setting_key LIKE 'sync.%'",
+        "OR setting_key LIKE 'sync.%' OR setting_key LIKE 'plus.%'",
       );
     });
   }

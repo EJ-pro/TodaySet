@@ -312,7 +312,9 @@ class _ResultScreenState extends State<ResultScreen> {
                         flex: 10,
                         child: SecondaryButton(
                           icon: Icons.refresh,
-                          label: s.respinLeft(state.respinsLeft),
+                          label: state.plus
+                              ? s.respinUnlimited
+                              : s.respinLeft(state.respinsLeft),
                           onPressed: _spinning ? null : () => _spin(),
                         ),
                       ),

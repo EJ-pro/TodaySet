@@ -9,6 +9,7 @@ import '../../core/widgets.dart';
 import '../../domain/models.dart';
 import '../../domain/training_stats.dart';
 import '../../l10n/strings.dart';
+import '../../purchase/plus.dart';
 import '../../state/app_state.dart';
 import '../../sync/sync_controller.dart';
 import '../health/health_notice_screen.dart';
@@ -30,6 +31,7 @@ class MeScreen extends StatelessWidget {
     final account = auth?.user;
     final sync = SyncScope.of(context);
     final ads = AdsScope.of(context);
+    final plusUntil = PlusScope.of(context)?.until;
 
     Future<void> signOut() async {
       // A last push first, so the question can say what would be lost.
@@ -197,7 +199,9 @@ class MeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            s.plusSub,
+                            plusUntil != null
+                                ? '${s.plusActiveTitle} · ${s.plusActiveUntil(plusUntil.toLocal())}'
+                                : s.plusSub,
                             style: AppText.inter(13, color: AppColors.onAccent),
                           ),
                         ],

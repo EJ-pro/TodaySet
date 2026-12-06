@@ -31,7 +31,16 @@ class _BannerSlotState extends State<BannerSlot> {
   Future<void> _maybeLoad() async {
     final ads = AdsScope.of(context);
     final unit = AdUnits.banner;
-    if (ads == null || !ads.ready || unit == null) return;
+    if (ads != null && ads.suppressed && _ad != null) {
+      // Plus started: drop the banner (a build follows this call).
+      final old = _ad;
+      _ad = null;
+      _loaded = false;
+      _width = null;
+      await old?.dispose();
+      return;
+    }
+    if (ads == null || !ads.showAds || unit == null) return;
     final width = MediaQuery.sizeOf(context).width.truncate();
     if (_ad != null && _width == width) return;
     _width = width;
@@ -112,7 +121,14 @@ class _HomeNativeAdState extends State<HomeNativeAd> {
     super.didChangeDependencies();
     final ads = AdsScope.of(context);
     final unit = AdUnits.native;
-    if (_ad != null || ads == null || !ads.ready || unit == null) return;
+    if (ads != null && ads.suppressed && _ad != null) {
+      // Plus started: drop the ad card.
+      _ad!.dispose();
+      _ad = null;
+      _loaded = false;
+      return;
+    }
+    if (_ad != null || ads == null || !ads.showAds || unit == null) return;
     _ad = NativeAd(
       adUnitId: unit,
       request: const AdRequest(),
