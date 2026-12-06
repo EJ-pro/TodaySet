@@ -75,3 +75,7 @@ test-log.txt
 
 # Everything under local-media stays on this machine (licensed media, translations).
 /local-media/
+
+# Store screenshots show licensed exercise media (Gym Visual): keep out of the public repo
+store/raw/
+store/screens/
